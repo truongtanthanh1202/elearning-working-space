@@ -48,6 +48,7 @@
   - `0`: ẩn mục menu với mọi người;
   - `1`: chỉ tài khoản trong `apps/web/src/shared/constants/b2b-entry-allowlist.ts` thấy menu;
   - `all`: mọi tài khoản đã đăng nhập thấy menu.
+  - **Từ khi `feat/b2b-lms` lên production:** bỏ danh sách tạm; `1` và `all` như nhau, menu hiện theo `/b2b/me/spaces` (tài khoản thuộc ≥ 1 DN hoặc có lời mời đang chờ). Cần thêm `NEXT_PUBLIC_B2B_URL`.
 - **Cờ chỉ ẩn / hiện menu.** Route `/api/b2b/handoff` vẫn chạy, vì người mở thẳng cổng vẫn cần nó; người ngoài danh sách tự gõ địa chỉ cổng vẫn vào được trang tạm.
 
 ### `elearning-authentication-service`

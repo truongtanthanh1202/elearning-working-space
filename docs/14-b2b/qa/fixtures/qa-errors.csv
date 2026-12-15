@@ -1,0 +1,8 @@
+email,full_name,employee_code,roles,department_name
+email-sai,Người Lỗi Email,QA101,learner,
+qa-b2b-11@example.com,,QA102,learner,
+qa-b2b-12@example.com,Người Sai Vai Trò,QA103,giam_doc,
+qa-b2b-13@example.com,Người Sai Phòng Ban,QA104,learner,Phòng Không Tồn Tại
+qa-b2b-14@example.com,Người Trùng 1,QA105,learner,
+qa-b2b-14@example.com,Người Trùng 2,QA106,learner,
+qa-b2b-15@example.com,Người Hợp Lệ,QA107,learner,
