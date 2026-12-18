@@ -81,7 +81,7 @@ Nguồn web ghi theo đường dẫn dưới `elearning-fe/apps/web/src/`. Trạ
 
 | # | Tính năng | B2B 18/12 | Ghi chú |
 |---|---|---|---|
-| S1 | Sidebar thu gọn / mở rộng, nhớ lựa chọn (cookie) | Thiếu | |
-| S2 | Trang học tự thu gọn sidebar | Thiếu | |
-| S3 | Mini bar dời theo bề rộng sidebar | Thiếu | |
+| S1 | Sidebar thu gọn / mở rộng, nhớ lựa chọn (cookie) | Đạt (c16) | e2e `shell.spec.ts` |
+| S2 | Trang học tự thu gọn sidebar | Đạt (c16) | Mở ra khi học chỉ áp cho trang đó |
+| S3 | Mini bar dời theo bề rộng sidebar | Đạt (c16) | Biến `--shell-left` / `--shell-bottom` |
 | S4 | Đổi ngôn ngữ vi / en | Đạt (c15) | Menu tài khoản + trang ngoài cổng |
