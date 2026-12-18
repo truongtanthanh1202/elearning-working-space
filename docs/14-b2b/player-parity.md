@@ -16,23 +16,23 @@ Nguồn web ghi theo đường dẫn dưới `elearning-fe/apps/web/src/`. Trạ
 
 | # | Tính năng | Nguồn web | B2B 18/12 | Ghi chú |
 |---|---|---|---|---|
-| E1 | Lật trang flipbook (`react-pageflip`), vuốt / chạm | `modules/reader/components/PDFViewerContent.tsx`, `helpers/gestures.ts`, `flipNavigationQueue.ts` | Thiếu | B2B chỉ đổi trang, không có hiệu ứng |
-| E2 | Đo tỉ lệ trang 1 trước khi dựng sách, đo bề rộng trang | `PDFViewerContent.tsx:420-455`, `hooks/usePageWidth.ts` | Thiếu | |
-| E3 | Tải PDF theo range 256KB + kho byte + làm nóng worker | `helpers/readerRangeTransport.ts`, `pdfByteStore.ts`, `readerPdfSource.ts`, `hooks/useDocumentLoader.ts` | Thiếu | Proxy B2B đã chuyển tiếp `Range` |
-| E4 | Render dần (trang thấp / nét, text layer chờ lật xong) | `helpers/pageRenderPolicy.ts`, `canvasSnapshot.ts`, `pdfRenderMetrics.ts` | Thiếu | |
-| E5 | Mục lục từ hyperlink, fallback outline; ổn định sau F5 | `hooks/useTableOfContents.ts` + fix fingerprint (HANDOFF.md) | Một phần | B2B có outline, chưa có nhánh hyperlink |
-| E6 | Zoom + pan + pinch, `ZoomControl` nổi | `hooks/useZoomPan.ts`, `usePanDragHandlers.ts`, `helpers/panBoundaries.ts` | Một phần | B2B chỉ đổi bề rộng 50–200% |
-| E7 | Phím ←/→, `<`/`>`, Esc | `hooks/usePageNavigation.ts:178-213` | Một phần | B2B có ←/→, Esc |
-| E8 | Đồng bộ trang lên `#page/N` | `hooks/useHashPageSync.ts` | Thiếu | |
-| E9 | Tiến độ: đọc tiếp đúng trang, đồng bộ 30s, hàng đợi offline | `hooks/useReaderProgress.ts`, `useSyncPendingProgress.ts`, `store/pending-sync-store.ts` | Một phần | B2B có lưu 10s / keepalive, chưa có hàng đợi offline |
-| E10 | Theme sáng / tối áp cả khung đọc, nhớ lựa chọn | `components/ReaderThemeToggle.tsx`, `store/reader.store.ts` | Một phần | B2B chỉ state cục bộ |
-| E11 | Fullscreen thật (Fullscreen API) + focus mode có animation | `layout/Header.tsx`, `pages/EbookReaderPage.tsx` | Một phần | B2B chỉ ẩn toolbar trong card |
-| E12 | Thanh trượt trang + % | `components/desktop/PDFSlider.tsx` | Đạt | |
-| E13 | Highlight + ghi chú (popup, danh sách) | `components/HighlightPopup.tsx`, `desktop/DesktopNoteList.tsx`, `hooks/useTextSelection.ts` | Đạt | Giữ ràng buộc DTO B2B (text ≤ 200, range ≤ 2.000) |
-| E14 | Layout mobile: trang đơn khi dọc, xoay ngang, panel mobile | `components/mobile/*`, `hooks/useOrientation*.ts`, `useViewportMode.ts` | Thiếu | |
-| E15 | Skeleton, overlay đang tải / lỗi | `ReaderPageSkeleton.tsx`, `PDFLoadingOverlay.tsx`, `PDFErrorOverlay.tsx` | Một phần | |
-| E16 | Panel desktop / mobile tải lười | `components/desktop/lazy.ts`, `mobile/lazy.ts` | Thiếu | |
-| E17 | Đổi ngôn ngữ sách (PDF nhiều bản) | `ReaderLanguageSwitcher.tsx`, `helpers/languagePreload.ts` | Thiếu | Chỉ làm nếu DTO nội dung B2B có bản ngôn ngữ |
+| E1 | Lật trang flipbook (`react-pageflip`), vuốt / chạm | `modules/reader/components/PDFViewerContent.tsx`, `helpers/gestures.ts`, `flipNavigationQueue.ts` | Đạt (c17) | B2B chỉ đổi trang, không có hiệu ứng |
+| E2 | Đo tỉ lệ trang 1 trước khi dựng sách, đo bề rộng trang | `PDFViewerContent.tsx:420-455`, `hooks/usePageWidth.ts` | Đạt (c17) | |
+| E3 | Tải PDF theo range 256KB + kho byte + làm nóng worker | `helpers/readerRangeTransport.ts`, `pdfByteStore.ts`, `readerPdfSource.ts`, `hooks/useDocumentLoader.ts` | Đạt (c17) | Proxy B2B đã chuyển tiếp `Range` |
+| E4 | Render dần (trang thấp / nét, text layer chờ lật xong) | `helpers/pageRenderPolicy.ts`, `canvasSnapshot.ts`, `pdfRenderMetrics.ts` | Đạt (c17) | |
+| E5 | Mục lục từ hyperlink, fallback outline; ổn định sau F5 | `hooks/useTableOfContents.ts` + fix fingerprint (HANDOFF.md) | Đạt (c17) | Outline PDF + fix fingerprint; nhánh hyperlink ở web cũng đang tắt |
+| E6 | Zoom + pan + pinch, `ZoomControl` nổi | `hooks/useZoomPan.ts`, `usePanDragHandlers.ts`, `helpers/panBoundaries.ts` | Đạt (c17) | B2B chỉ đổi bề rộng 50–200% |
+| E7 | Phím ←/→, `<`/`>`, Esc | `hooks/usePageNavigation.ts:178-213` | Đạt (c17) | B2B có ←/→, Esc |
+| E8 | Đồng bộ trang lên `#page/N` | `hooks/useHashPageSync.ts` | Đạt (c17) | |
+| E9 | Tiến độ: đọc tiếp đúng trang, đồng bộ 30s, hàng đợi offline | `hooks/useReaderProgress.ts`, `useSyncPendingProgress.ts`, `store/pending-sync-store.ts` | Đạt (c17) | B2B có lưu 10s / keepalive, chưa có hàng đợi offline |
+| E10 | Theme sáng / tối áp cả khung đọc, nhớ lựa chọn | `components/ReaderThemeToggle.tsx`, `store/reader.store.ts` | Đạt (c17) | B2B chỉ state cục bộ |
+| E11 | Fullscreen thật (Fullscreen API) + focus mode có animation | `layout/Header.tsx`, `pages/EbookReaderPage.tsx` | Đạt (c17) | B2B chỉ ẩn toolbar trong card |
+| E12 | Thanh trượt trang + % | `components/desktop/PDFSlider.tsx` | Đạt (c17) | |
+| E13 | Highlight + ghi chú (popup, danh sách) | `components/HighlightPopup.tsx`, `desktop/DesktopNoteList.tsx`, `hooks/useTextSelection.ts` | Đạt (c17) | Giữ ràng buộc DTO B2B (text ≤ 200, range ≤ 2.000) |
+| E14 | Layout mobile: trang đơn khi dọc, xoay ngang, panel mobile | `components/mobile/*`, `hooks/useOrientation*.ts`, `useViewportMode.ts` | Đạt (c17) | |
+| E15 | Skeleton, overlay đang tải / lỗi | `ReaderPageSkeleton.tsx`, `PDFLoadingOverlay.tsx`, `PDFErrorOverlay.tsx` | Đạt (c17) | |
+| E16 | Panel desktop / mobile tải lười | `components/desktop/lazy.ts`, `mobile/lazy.ts` | Đạt (c17) | |
+| E17 | Đổi ngôn ngữ sách (PDF nhiều bản) | `ReaderLanguageSwitcher.tsx`, `helpers/languagePreload.ts` | Bỏ có chủ đích | Nội dung B2B chỉ có một file PDF |
 | E18 | Nút "Tóm tắt AI", nút studio mobile, route `/studio` | `layout/Header.tsx:272-279`, `mobile/MobileStudioButton.tsx` | Bỏ có chủ đích | Chốt: ebook B2B không có AI |
 | E19 | Gating giá / ghi danh / modal đăng nhập | `hooks/useReaderAccessInfo.ts`, `useReaderFreeEnrollment.ts` | Bỏ có chủ đích | Quyền học B2B theo attempt |
 | E20 | Product tour, panel chẩn đoán | `@/modules/product-tour`, `ReaderDiagPanel.tsx` | Bỏ có chủ đích | |
