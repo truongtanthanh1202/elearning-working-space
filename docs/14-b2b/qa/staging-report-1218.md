@@ -173,3 +173,57 @@ Ngoài code: lỗi 2 (CORS `hls-key` ở gateway), dữ liệu ebook trên bucke
   - Nguyên nhân: PDF ebook được mã hoá SSE-C; B2C và CMS đọc qua stream phía server (`/downloads/file?key=…`), còn API media của B2B (`attempts/:id/media/:assetId`) trả link ký S3 cho trình duyệt đọc thẳng, không có khoá SSE-C.
   - Hậu quả: mọi ebook PDF trên cổng doanh nghiệp đều không mở được, ở mọi môi trường.
   - Ebook cũ trả 404 trước đó là do thiếu file; lỗi này là lỗi khác.
+
+### Chạy lại học tập sau khi deploy core `c24d6c3d`, FE `a1995ab4` (18/12)
+
+**Ebook `QA Ebook PDF 4.3` (TK2): Đạt.**
+- Mở bằng trình đọc mới (2 trang, mục lục lấy từ PDF, thanh công cụ). File tải qua `/attempts/:id/media/:assetId/file`, các yêu cầu Range trả 206.
+- Lật trang bằng phím, bấm mục lục tới trang 60, chế độ tối, zoom 125%. Tải lại trang vẫn mở ở trang 60. Lưu tiến độ trả 200, heartbeat trả 204.
+- Ghi chú: tạo được (201) và hiện trong danh sách kèm trang 60.
+- Kéo tới trang cuối (168/100%): hiện "Đã hoàn thành sách điện tử này".
+- Lệch nhỏ:
+  - Bảng mục lục vẫn nền trắng ở chế độ tối.
+  - Tooltip "Thu nhỏ" đè lên chuông.
+  - Đổi hash `#page/N` sau khi đã tải không chuyển trang.
+  - Lớp chữ của PDF này hiện ký tự lỗi nên chữ được tô cũng lỗi. Có lẽ do font trong file thiếu bảng ToUnicode.
+- `catalog` trả 500 một lần. Gọi lại 8 lần đều 200. Cần xem log core.
+- Ebook cũ "Bộ Form mẫu…" (thiếu file trên bucket):
+  - `/file` trả 500, thân rỗng. Nên trả 404 `MEDIA_NOT_FOUND`.
+  - Lớp báo lỗi của trình đọc hiện nguyên thông báo kỹ thuật của pdf.js, kèm URL đầy đủ, và vẫn hiện "Đang hiển thị trang…" cùng lúc.
+
+**Video, sau khi sửa khóa học trong CMS: Đạt.**
+- **Sửa ở CMS:** "Khóa Học Quản trị nhân sự" (`TEST_LDS-QTNS01`), Bài 1. Video đổi sang tài sản xử lý trên staging "FDE là gì…mp4" (`6c4a6570-…`, 13:27). Thời lượng ước tính 14 phút.
+  - Lưu ý: dữ liệu staging B2C cũng đổi theo.
+- **Lần mở đầu báo "Không phát được nội dung này":**
+  - Nguyên nhân là bộ nhớ đệm của trình duyệt, không phải lỗi máy chủ. Video này vừa được xem thử trong CMS trên cùng trình duyệt.
+  - S3 (higiocloud) trả `Access-Control-Allow-Origin` đúng theo từng origin nhưng không gửi `Vary: Origin`. Vì vậy trình duyệt dùng lại bản `master.m3u8` đã lưu khi xem ở CMS, mang origin `staging.cms`, và chặn ở cổng.
+  - Kiểm bằng curl:
+    - `master.m3u8` trả đúng origin cho cả `stg-business`, `staging.cms`, `staging`;
+    - khoá AES nằm ở `staging.api.weupbook.com` và cho phép `stg-business`.
+  - Sau khi nạp lại 2 playlist, video phát bình thường.
+  - Người dùng thật gặp khi mở cùng video ở 2 site (ví dụ quản trị viên xem thử ở CMS rồi mở cổng). Hướng xử lý: cấu hình bucket gửi `Vary: Origin` (vận hành), hoặc player tải playlist với `cache: 'no-store'`.
+- **Kết quả phát (TK2):**
+  - Phát được; tua tới 400s và 735s đều tải đúng đoạn.
+  - Lưu tiến độ trả 200.
+  - Qua 90% thì tự hoàn thành: hiện "Đã hoàn thành", khóa học "1/19 bài · 5%".
+  - Tải lại trang: giữ trạng thái hoàn thành và tự sang Bài 2.
+  - Phát liên tục 40 giây: heartbeat trả 204.
+- **Ghi nhận:** mốc 90% tính theo vị trí xa nhất đã tới (`max(currentTime)`), không theo thời gian xem thật. Tua tới gần cuối rồi xem vài giây là hoàn thành. Hành vi này giống bản B2C.
+- **Bài 2 trở đi, audiobook, podcast:** vẫn bị chặn. Các nội dung này được xử lý trên production, nên khoá trỏ `api.weupbook.com`, và gateway production không cho origin `stg-business`. Muốn kiểm trên staging thì phải đổi sang tài sản xử lý trên staging, giống Bài 1.
+
+**Tên quiz trước lần làm đầu (bản sửa core `0ef6b84e`): Đạt.**
+- **Dựng ca (HR ABC):**
+  - Tạo quiz "QA Quiz tên trước lần đầu" (1 câu, `e55a8e5b…`).
+  - Đợt giao `b0d7c83c`: podcast lẻ "Ông chủ thực sự cần chú trọng…" kèm quiz này (đạt 80%, 3 lần, 20 phút), giao cho TK2, hạn 17/01/2027.
+- **Phía TK2, chưa mở quiz:**
+  - Chi tiết nhiệm vụ `7398ef7e` hiện "QA Quiz tên trước lần đầu · Đã làm 0/3 lần".
+  - API `me/obligations/:id` trả `name` đúng, `attemptsUsed: 0`, nhiệm vụ `status: assigned`.
+- **Kèm theo, cũng Đạt:**
+  - Lộ trình hiện nút "Bắt đầu" cho nhiệm vụ chưa có tiến độ; các nhiệm vụ đang học hiện "Tiếp tục".
+  - Chuông "Bạn được giao học: …" có hạn 17/01/2027.
+  - Hôm nay ghi "2 nhiệm vụ cần chú ý".
+- **Sự cố giữa chừng:**
+  - Lúc 17:46, "Admin User" lưu trữ Doanh Nghiệp ABC (không phải thao tác của QA).
+  - Cổng chặn đúng đặc tả: trang "đã ngừng sử dụng WeUp", API trả 403 `ORG_NOT_ACCESSIBLE`.
+  - Theo yêu cầu người dùng, QA đưa ABC về Hoạt động bằng `PATCH /admin/b2b/organizations/:id/status` (CMS không có nút này).
+- **Lệch đặc tả (core):** đặc tả ghi lưu trữ là trạng thái cuối, không quay lại. Nhưng `AdminOrganizationService.updateStatus` không kiểm chuyển trạng thái, nên API cho đổi `archived → active` (và mọi cặp trạng thái khác). Chỉ giao diện CMS chặn. Nên thêm bảng chuyển trạng thái hợp lệ ở core.

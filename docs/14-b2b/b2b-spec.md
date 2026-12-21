@@ -298,8 +298,9 @@ Postgres + Drizzle, schema của core. Tên bảng dự kiến; `/plan-eng-revie
 
 ```
 DN:          pending_setup ──kích hoạt──► active ◄──mở lại──► suspended
-                                          │                       │
-                                          └──────lưu trữ──────────┴──► archived (không quay lại)
+                  │                       │                       │
+                  └───────────────────────┴──────lưu trữ──────────┴──► archived
+             archived ──khôi phục──► active (đã bàn giao trước khi lưu trữ) | pending_setup (chưa bàn giao)
 
 Gói:         pending ──starts_at──► active ──ends_at──► expired
                                      │
@@ -826,6 +827,7 @@ Làn song song: A = S2 → S4 → S5 (core, tuần tự vì chung `app.module.ts
 | Bàn giao khi chưa import | Cho phép; import ban đầu là tuỳ chọn; có hộp xác nhận trước khi bàn giao (B01) | Chốt (người dùng 18/12) |
 | "Người chưa có gói" | Chỉ đếm người có vai Nhân viên; trạng thái thành viên đang hoạt động hiển thị "Đang hoạt động" | Chốt (người dùng 18/12) |
 | Xác nhận lưu trữ DN | Phải gõ đúng "Xác nhận lưu trữ doanh nghiệp {tên DN}" mới bật nút Lưu trữ (CMS) | Chốt (người dùng 18/12) |
+| Khôi phục DN đã lưu trữ | CMS có nút "Khôi phục doanh nghiệp", phải gõ đúng "Xác nhận khôi phục doanh nghiệp {tên DN}". DN về `active` nếu đã bàn giao trước khi lưu trữ, về `pending_setup` nếu chưa. API đổi trạng thái chặn mọi cặp ngoài máy trạng thái §8 (409 `ORG_STATUS_TRANSITION_INVALID`); kích hoạt chỉ qua bàn giao | Chốt (người dùng 21/12) |
 | Lời mời lặp cùng email trong 1 DN | Không tạo lời mời mới; gửi lại lời mời cũ (token, hạn mới) | Chốt (QA 18/12) |
 | Link trong email mời / BCC | Giữ nguyên cấu hình gửi mail (click-tracking, BCC tới support); không sửa `MailjetService` | Chốt (người dùng 18/12) |
 | Logo SVG | Nhận SVG sạch; từ chối SVG có script / link ngoài (§10.4) | Chốt (người dùng 14/12) |
