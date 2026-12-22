@@ -227,3 +227,18 @@ Ngoài code: lỗi 2 (CORS `hls-key` ở gateway), dữ liệu ebook trên bucke
   - Cổng chặn đúng đặc tả: trang "đã ngừng sử dụng WeUp", API trả 403 `ORG_NOT_ACCESSIBLE`.
   - Theo yêu cầu người dùng, QA đưa ABC về Hoạt động bằng `PATCH /admin/b2b/organizations/:id/status` (CMS không có nút này).
 - **Lệch đặc tả (core):** đặc tả ghi lưu trữ là trạng thái cuối, không quay lại. Nhưng `AdminOrganizationService.updateStatus` không kiểm chuyển trạng thái, nên API cho đổi `archived → active` (và mọi cặp trạng thái khác). Chỉ giao diện CMS chặn. Nên thêm bảng chuyển trạng thái hợp lệ ở core.
+
+### Kiểm sau deploy 21/12 (core #700, CMS #384, FE #797)
+- **Khôi phục DN (CMS): Đạt.**
+  - ABC lại bị lưu trữ lúc 18/12 17:49 ("Admin User"), nên đã thử khôi phục bằng nút mới.
+  - Gõ câu lưu trữ thì nút vẫn khoá; gõ đúng "Xác nhận khôi phục doanh nghiệp Doanh Nghiệp ABC" thì nút bật.
+  - Kết quả: báo "Đã khôi phục doanh nghiệp, thành viên vào lại được ngay", DN về Hoạt động. Nhật ký ghi "Khôi phục doanh nghiệp · Trạng thái: Lưu trữ → Hoạt động".
+- **Chặn chuyển trạng thái (API): Đạt.**
+  - `POST /restore` khi DN đang `active` → 409 `ORG_STATUS_TRANSITION_INVALID`.
+  - `PATCH status=pending_setup` → 409, `details {from: active, to: pending_setup}`.
+- **Ebook thiếu tệp: Đạt, có lệch nhỏ.**
+  - `/file` trả 404, trình đọc hiện "Lỗi tải tài liệu — Tệp sách hiện chưa mở được…" kèm nút Thử lại.
+  - Lệch nhỏ: trình đọc vẫn thử lại 3 lần với 404, nên mất khoảng 15 giây mới hiện lỗi. Nên dừng ngay khi gặp 404.
+- **Giao diện khóa học mới (c18): Đạt.** Breadcrumb, outline Collapse có % ("Đã xong 1/19 bài · 5%"), "Bài tiếp theo"; video Bài 1 phát được.
+- **Podcast mới (c18): giao diện Đạt.** Bìa, player, tiêu đề in hoa, khối Nhiệm vụ đều hiện. Âm thanh vẫn bị chặn: khoá HLS nằm ở production và gateway chưa cho origin `stg-business` (vận hành).
+- **Đổi sang tiếng Anh: Đạt.** Hôm nay hiện "Today · 2 tasks need attention", ngày dạng 12/21/2026, menu đã dịch. Tên nội dung và tên DN giữ nguyên như dữ liệu. Đã đổi lại tiếng Việt sau khi kiểm.
