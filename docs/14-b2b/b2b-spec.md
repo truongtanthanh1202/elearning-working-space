@@ -638,7 +638,7 @@ Vào DN mở màn theo vai trò cao nhất: **HR → Tổng quan**; Manager (kh�
 | Màn | (1) | (2) | (3) |
 |---|---|---|---|
 | Hôm nay | Quá hạn và sắp hết hạn (≤ `reminder.dueSoonDays`, mặc định 7 ngày) | Đang học dở ("Học tiếp" đúng vị trí) | Phản hồi mới từ Manager; giờ học tuần này của tôi |
-| Tổng quan (HR) | Việc cần xử lý: lời mời lỗi, gói vượt chỗ (còn N ngày trước khi khoá), người chưa có gói (chỉ tính người có vai Nhân viên, người dùng 18/12), bài chờ chấm > `review.pendingAlertDays` ngày (mặc định 3), bài chưa có người chấm, import lỗi | Số chỗ theo từng gói (đã mua / đang giữ / còn lại); tỉ lệ kích hoạt (§9.2 nhóm D) | Tiến độ nghĩa vụ (đúng hạn / quá hạn / hoàn thành) và giờ học thực tế |
+| Tổng quan (HR) | Việc cần xử lý: lời mời lỗi, gói vượt chỗ (còn N ngày trước khi khoá), người chưa có gói (chỉ tính người có vai Nhân viên, người dùng 18/12), bài chờ chấm > `review.pendingAlertDays` ngày (mặc định 3), bài chưa có người chấm (cả hai chỉ đếm bài HR đang xem chấm được, khớp danh sách Chờ chấm; người dùng 24/12), import lỗi | Số chỗ theo từng gói (đã mua / đang giữ / còn lại); tỉ lệ kích hoạt (§9.2 nhóm D) | Tiến độ nghĩa vụ (đúng hạn / quá hạn / hoàn thành) và giờ học thực tế |
 | Chờ chấm | Bài chờ, cũ nhất trước, đánh dấu trễ | Lọc chương trình / người / phòng ban | Đã chấm gần đây |
 | Tổng hợp (CEO) | Tỉ lệ hoàn thành (B36), đúng hạn, giờ học thực tế | Theo phòng ban (B37) → từng người → bài nộp | Xu hướng theo kỳ |
 
@@ -679,7 +679,7 @@ Khi DN ở `setup_only`, đầu Tổng quan có **checklist thiết lập**: (1)
 | Học tập + Chờ chấm | 375px | — |
 | Quản trị + Tổng hợp CEO | 1024px | < 1024px: bảng → danh sách thẻ hàng, wizard xếp dọc, đủ chức năng |
 
-≥ 768px: sidebar. < 768px: sidebar thành ngăn kéo; nhóm Học tập có **thanh điều hướng dưới** 3 mục (Hôm nay, Lộ trình, Kho học). Vùng chạm ≥ 44 × 44px.
+≥ 768px: sidebar. < 768px: sidebar thành ngăn kéo; nhóm Học tập có **thanh điều hướng dưới** 3 mục (Hôm nay, Lộ trình, Kho học). Cỡ điều khiển < 768px (người dùng 24/12, thay mức ≥ 44px): ô chọn, ô nhập và nút trên thanh trên 40px; chip lọc tối đa 40px (chip "Chưa có người chấm" 36px); nút thường và nút chữ 32px; nút nhỏ trong thẻ 32px; nút tròn khi soạn chương trình 36px; nút trình nghe 24–40px. Không nút hay ô nhập nào cao quá 40px.
 
 ### 12.6 Hệ thống thiết kế
 
@@ -832,6 +832,8 @@ Làn song song: A = S2 → S4 → S5 (core, tuần tự vì chung `app.module.ts
 | Lời mời chờ trong popup không gian | Không có nút "Xem lời mời"; người được mời mở link trong email (link chứng minh họ giữ hộp thư) | Chốt (người dùng 23/12, QA #4) |
 | Huỷ gói | Mã xác nhận ngoài hệ thống là bắt buộc, cùng với lý do | Chốt (người dùng 23/12, QA #174) |
 | Nhãn "Chưa có gói" ở Nhân sự | Chỉ hiện với người có vai Nhân viên, khớp bộ lọc; vai khác không có gói hiện "—" | Chốt (người dùng 23/12, QA #93) |
+| Số bài chờ chấm ở Tổng quan HR | Chỉ đếm bài HR đó chấm được: người thuộc phòng ban mình quản lý hoặc chưa có Manager, trừ bài của chính mình | Chốt (người dùng 24/12, QA #88) |
+| Cỡ nút, ô nhập trên điện thoại | Theo từng loại, tối đa 40px (§12.5); bỏ mức tối thiểu 44px | Chốt (người dùng 24/12, QA #189) |
 | Link trong email mời / BCC | Giữ nguyên cấu hình gửi mail (click-tracking, BCC tới support); không sửa `MailjetService` | Chốt (người dùng 18/12) |
 | Logo SVG | Nhận SVG sạch; từ chối SVG có script / link ngoài (§10.4) | Chốt (người dùng 14/12) |
 | Chuông thông báo | Bảng thả xuống + trang Thông báo `thong-bao`; poll 60 giây ở phase Web, realtime sau (B40, C14) | Chốt (người dùng 14/12) |
