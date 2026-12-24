@@ -347,9 +347,9 @@ Giá trị trong ngoặc "mặc định …" là mặc định cố định tron
 | B07 | Cấp chỗ nguyên tử theo từng gói (khoá dòng DN); import báo phần cấp được / bị từ chối theo gói trước khi xác nhận (`SEAT_LIMIT_REACHED` + `details`) | R2, R6 |
 | B08 | Chuyển chỗ = gỡ người cũ khỏi gói, gắn người mới vào gói; không chuyển tiến độ / bài nộp / điểm | §7 |
 | B09 | Gói bị giảm chỗ dưới số đang giữ → `over_allocated_since`, không tự thu hồi; nhắc HR trước mốc khoá theo `reminder.overAllocationBeforeDays` (mặc định 7 và 1 ngày); quá ân hạn `seat.overAllocationGraceDays` (mặc định 30 ngày) gói đó ngừng cấp quyền học tới khi hết vượt; quay lại sử dụng giữ các đợt tham gia | §7, §9.2 (PO 04/12) |
-| B10 | Hai kênh đưa nhân viên vào (CMS import ban đầu, HR import / thêm tay) dùng chung một use case; mỗi người được gắn vào một hoặc vài gói (chọn cho cả file ở wizard, hoặc cột `goi` trong file) | R3, Q03 |
-| B11 | Mẫu CSV/Excel chung; kiểm trùng trong file, tài khoản có sẵn, thành viên đã có, phòng ban, vai trò, số chỗ; xem trước, kết quả theo dòng, file lỗi; chạy lại không tạo trùng | R9 |
-| B12 | ≤ 1.000 dòng / lần; chỉ `.csv` UTF-8 và `.xlsx`, ≤ 2 MB, giải nén ≤ 20 MB, parse trong job; tạo HR và import là hai bước; gửi lời mời khi "Bàn giao & gửi lời mời" (ngoại lệ: CMS mời HR đầu tiên khi `setup_only`); sau bàn giao (DN `ok`), HR import hoặc thêm người thì lời mời gửi ngay khi xác nhận (người dùng 14/12); link mời dùng một lần, hạn `invite.expiryDays` (mặc định 14 ngày), gửi lại được. Gửi lại cho người đã hết hạn / bị thu hồi: trước đó giữ chỗ ở **một** gói thì tự gắn lại chỗ gói đó (nếu còn chỗ); **từ hai gói** trở lên thì không tự gắn, HR gắn gói sau khi người đó nhận lời mời (người dùng 14/12). Giới hạn file cố định, không cấu hình | R9, §6.1, §9.2 |
+| B10 | Hai kênh đưa nhân viên vào (CMS import ban đầu, HR import / thêm tay) dùng chung một use case; mỗi người được gắn vào một hoặc vài gói (chọn cho cả file ở wizard, hoặc cột `package_code` trong file, nhận cả tên `goi`) | R3, Q03 |
+| B11 | Mẫu CSV/Excel chung; cột đọc theo **tên ở dòng tiêu đề**, không theo thứ tự (bắt buộc có `email`, `full_name`; thiếu hoặc lặp cột → từ chối cả file, nêu tên cột; người dùng 23/12); kiểm trùng trong file, tài khoản có sẵn, thành viên đã có, phòng ban, vai trò, số chỗ; xem trước, kết quả theo dòng, file lỗi; chạy lại không tạo trùng | R9 |
+| B12 | ≤ 1.000 dòng / lần; chỉ `.csv` UTF-8 (bảng mã khác bị từ chối cả file) và `.xlsx`, ≤ 2 MB, giải nén ≤ 20 MB, parse trong job; tạo HR và import là hai bước; gửi lời mời khi "Bàn giao & gửi lời mời" (ngoại lệ: CMS mời HR đầu tiên khi `setup_only`); sau bàn giao (DN `ok`), HR import hoặc thêm người thì lời mời gửi ngay khi xác nhận (người dùng 14/12); link mời dùng một lần, hạn `invite.expiryDays` (mặc định 14 ngày), gửi lại được. Gửi lại cho người đã hết hạn / bị thu hồi: trước đó giữ chỗ ở **một** gói thì tự gắn lại chỗ gói đó (nếu còn chỗ); **từ hai gói** trở lên thì không tự gắn, HR gắn gói sau khi người đó nhận lời mời (người dùng 14/12). Giới hạn file cố định, không cấu hình | R9, §6.1, §9.2 |
 | B13 | Membership: được mời / hoạt động / tạm ngưng / rời; tạm ngưng giữ chỗ, rời trả chỗ; đổi phòng ban không xoá nhiệm vụ | §8 |
 | B14 | HR quản phòng ban và Manager; không xoá phòng ban còn người / dữ liệu; đổi Manager có hiệu lực ngay (phạm vi phòng ban không cache) | §6.2 |
 | B15 | Nội dung theo gói; người học chỉ mở được nội dung của gói mình giữ chỗ; mở ngoài quyền qua URL / API / tệp bị chặn (`CONTENT_NOT_IN_PACKAGE`, `NO_ACTIVE_SEAT`) | §6.3 |
@@ -500,7 +500,7 @@ Ngưỡng cảnh báo vận hành và mục tiêu phi chức năng ở §13, kh�
 | POST | `/orgs/{orgId}/invitations` | `invite.send` | gửi cho các membership `imported` (chỉ ở `ok`) |
 | POST | `/orgs/{orgId}/invitations/{invitationId}/resend` | `invite.send` | tạo lời mời mới, thu hồi cũ |
 | DELETE | `/orgs/{orgId}/invitations/{invitationId}` | `invite.send` | hủy, trả chỗ |
-| POST | `/orgs/{orgId}/imports` | `member.import` | multipart file + `packageIds[]` mặc định cho cả file (cột `goi` trong file ghi đè) → `{ jobId }`; `IMPORT_FILE_INVALID` |
+| POST | `/orgs/{orgId}/imports` | `member.import` | multipart file + `packageIds[]` mặc định cho cả file (cột `package_code` / `goi` trong file ghi đè) → `{ jobId }`; `IMPORT_FILE_INVALID` (`details.reason`: `missing_columns` / `duplicate_columns` kèm `columns[]`, `encoding`, `empty`…) |
 | GET | `/orgs/{orgId}/imports/{jobId}` | `member.import` | trạng thái, %, xem trước theo dòng và theo gói (cấp được / bị từ chối) |
 | POST | `/orgs/{orgId}/imports/{jobId}/confirm` | `member.import` | ghi các dòng hợp lệ (R2) |
 | GET | `/orgs/{orgId}/imports/{jobId}/errors` | `member.import` | file lỗi (CSV, đã escape) |
@@ -517,7 +517,7 @@ Ngưỡng cảnh báo vận hành và mục tiêu phi chức năng ở §13, kh�
 | GET | `/orgs/{orgId}/assignment-batches/{id}/unassigned` | `assignment.manage` | người trong phòng ban được giao nhưng chưa có nghĩa vụ (B21) |
 | PATCH | `/orgs/{orgId}/obligations/{id}` | `assignment.manage` | đổi hạn / ngoại lệ (có lịch sử) |
 | DELETE | `/orgs/{orgId}/obligations/{id}` | `assignment.manage` | gỡ nhiệm vụ, giữ dấu vết |
-| GET | `/orgs/{orgId}/me/today` | `learn.self` | 3 khối của Hôm nay |
+| GET | `/orgs/{orgId}/me/today` | `learn.self` | 3 khối của Hôm nay + `seat { learnable, reason: no_seat \| package_locked \| null }` (hết chỗ vẫn trả 200) |
 | GET | `/orgs/{orgId}/me/obligations[/{id}]` | `learn.self` | lộ trình của tôi |
 | POST | `/orgs/{orgId}/me/obligations/{id}/credit-prior` | `credit.prior` | chỉ khi `allowCreditPrior` |
 | POST | `/orgs/{orgId}/attempts` | `learn.self` | `{ obligationId \| contentId }` → `{ attemptId }` |
@@ -557,7 +557,7 @@ Ngưỡng cảnh báo vận hành và mục tiêu phi chức năng ở §13, kh�
 | PATCH | `/packages/{id}` | `b2b-package:update` | gia hạn `ends_at`, đổi `seats_purchased` (giảm dưới số đang giữ → `over_allocated_since`) |
 | POST | `/packages/{id}/move-seats` | `b2b-package:update` | `{ toPackageId, membershipIds[] \| all }` chuyển người sang gói khác (cấp chỗ R2) |
 | PUT | `/packages/{id}/contents` | `b2b-package:update` | nội dung gói; gỡ nội dung trả số người / nhiệm vụ ảnh hưởng trước khi xác nhận |
-| POST | `/packages/{id}/cancel` | `b2b-package:update` | `{ effectiveAt, reason, confirmationRef }` |
+| POST | `/packages/{id}/cancel` | `b2b-package:update` | `{ effectiveAt, reason, confirmationRef }`, `reason` và `confirmationRef` bắt buộc |
 | POST | `/organizations/{id}/first-admin-invitation` | `b2b-invite:send` | mời HR đầu tiên khi `setup_only` |
 | POST | `/organizations/{id}/imports` (+ `/{jobId}`, `/confirm`, `/errors`) | `b2b-import:*` | cùng use case với §10.3 |
 | POST | `/organizations/{id}/handover` | `b2b-invite:send` | "Bàn giao & gửi lời mời" cho các membership `imported` |
@@ -648,7 +648,7 @@ Lỗi tải theo **từng khối** (khối lỗi có "Thử lại", khối khác
 
 | Màn / tính năng | Loading | Empty | Error | Success | Partial / chế độ |
 |---|---|---|---|---|---|
-| Popup không gian | skeleton 2 dòng | không DN, không lời mời → không hiện | `/me/spaces` lỗi → vào Cá nhân + "Chưa tải được danh sách doanh nghiệp, thử lại" | vào DN | DN `blocked` mờ + lý do; lời mời chờ: "Xem lời mời" |
+| Popup không gian | skeleton 2 dòng | không DN, không lời mời → không hiện | `/me/spaces` lỗi → vào Cá nhân + "Chưa tải được danh sách doanh nghiệp, thử lại" | vào DN | DN `blocked` mờ + lý do; lời mời chờ: tên DN, ngày hết hạn, "Mở link trong email mời để chấp nhận" (không có nút vì core chỉ lưu bản băm của mã mời) |
 | Handoff | "Đang chuyển sang không gian doanh nghiệp…" | — | `HANDOFF_INVALID` → "Thử lại" | màn đầu theo §12.2 | — |
 | Lời mời | skeleton | — | `INVITE_EXPIRED`, `INVITE_EMAIL_MISMATCH`, `INVITE_NOT_FOUND` (§11) | "Bạn đã tham gia {DN}" → vào DN | đã chấp nhận → vào thẳng DN |
 | Hôm nay | skeleton theo khối | "Chưa có nhiệm vụ nào" + liên kết Kho học | khối lỗi + "Thử lại"; `NO_ACTIVE_SEAT` → "Bạn chưa có gói học hiệu lực, liên hệ HR" (vẫn xem kết quả cũ) | — | nội dung bị gỡ: nhãn "Ngừng cấp nội dung", không tính trễ |
@@ -829,6 +829,9 @@ Làn song song: A = S2 → S4 → S5 (core, tuần tự vì chung `app.module.ts
 | Xác nhận lưu trữ DN | Phải gõ đúng "Xác nhận lưu trữ doanh nghiệp {tên DN}" mới bật nút Lưu trữ (CMS) | Chốt (người dùng 18/12) |
 | Khôi phục DN đã lưu trữ | CMS có nút "Khôi phục doanh nghiệp", phải gõ đúng "Xác nhận khôi phục doanh nghiệp {tên DN}". DN về `active` nếu đã bàn giao trước khi lưu trữ, về `pending_setup` nếu chưa. API đổi trạng thái chặn mọi cặp ngoài máy trạng thái §8 (409 `ORG_STATUS_TRANSITION_INVALID`); kích hoạt chỉ qua bàn giao | Chốt (người dùng 21/12) |
 | Lời mời lặp cùng email trong 1 DN | Không tạo lời mời mới; gửi lại lời mời cũ (token, hạn mới) | Chốt (QA 18/12) |
+| Lời mời chờ trong popup không gian | Không có nút "Xem lời mời"; người được mời mở link trong email (link chứng minh họ giữ hộp thư) | Chốt (người dùng 23/12, QA #4) |
+| Huỷ gói | Mã xác nhận ngoài hệ thống là bắt buộc, cùng với lý do | Chốt (người dùng 23/12, QA #174) |
+| Nhãn "Chưa có gói" ở Nhân sự | Chỉ hiện với người có vai Nhân viên, khớp bộ lọc; vai khác không có gói hiện "—" | Chốt (người dùng 23/12, QA #93) |
 | Link trong email mời / BCC | Giữ nguyên cấu hình gửi mail (click-tracking, BCC tới support); không sửa `MailjetService` | Chốt (người dùng 18/12) |
 | Logo SVG | Nhận SVG sạch; từ chối SVG có script / link ngoài (§10.4) | Chốt (người dùng 14/12) |
 | Chuông thông báo | Bảng thả xuống + trang Thông báo `thong-bao`; poll 60 giây ở phase Web, realtime sau (B40, C14) | Chốt (người dùng 14/12) |

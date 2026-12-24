@@ -194,7 +194,7 @@ Mỗi dòng gói có **Trạng thái** (Hiệu lực, Đã huỷ, Hết hạn…
 
 - **Gia hạn / đổi chỗ**: đổi **Số chỗ đã mua**, **Hiệu lực tới**, kèm **Mã xác nhận / phụ lục hợp đồng** và **Lý do** (bắt buộc). Trước – sau được lưu vào lịch sử gói. Giảm số chỗ dưới số đang giữ sẽ bật **cờ vượt chỗ** (mục 9.3), không tự thu hồi chỗ.
 - **Chuyển người**: chuyển chỗ từ gói này sang gói khác (chọn từ danh sách hoặc tất cả người trong gói). Chỉ chuyển chỗ; tiến độ, bài nộp, kết quả vẫn giữ theo người. Người mất quyền với nội dung không có ở gói mới. Gói mới không tự nhận người, dùng Chuyển người để đưa người từ gói cũ sang.
-- **Huỷ gói**: chọn **Ngày hiệu lực** huỷ, **Mã xác nhận ngoài hệ thống**, **Lý do**. Từ ngày đó người trong gói không học được nội dung của gói, kể cả phiên đang mở; HR / CEO vẫn xem báo cáo.
+- **Huỷ gói**: chọn **Ngày hiệu lực** huỷ, **Mã xác nhận ngoài hệ thống** và **Lý do** (cả hai bắt buộc). Từ ngày đó người trong gói không học được nội dung của gói, kể cả phiên đang mở; HR / CEO vẫn xem báo cáo.
 - **Lịch sử** (gói đã huỷ): danh sách người từng giữ chỗ, ngày cấp, ngày thu hồi.
 
 ![Gia hạn / đổi số chỗ](img/cms-07-gia-han-doi-cho.jpg){width=48%} ![Chuyển người](img/cms-08-chuyen-nguoi.jpg){width=48%}
@@ -219,7 +219,7 @@ Mỗi dòng gói có **Trạng thái** (Hiệu lực, Đã huỷ, Hết hạn…
 Cùng quy trình với tab Import của HR trên cổng (mục 5.3). Khác biệt: người được import ở trạng thái **Chưa gửi mời**; lời mời gửi khi bàn giao.
 
 1. Kiểm **Gắn vào gói** (gói hiệu lực của doanh nghiệp và số chỗ còn lại).
-2. Bấm **Tải file mẫu**, điền danh sách. File `.csv` (UTF-8) hoặc `.xlsx`, tối đa 2 MB, tối đa 1.000 dòng.
+2. Bấm **Tải file mẫu**, điền danh sách. Giữ đúng tên cột ở dòng đầu; thứ tự cột không quan trọng. File `.csv` (UTF-8) hoặc `.xlsx`, tối đa 2 MB, tối đa 1.000 dòng.
 3. Kéo file vào ô tải lên. Hệ thống kiểm tra từng dòng (trùng trong file, đã là thành viên, phòng ban, vai trò, số chỗ).
 4. Xem trước kết quả theo dòng, xác nhận. Dòng vượt số chỗ còn lại bị từ chối ở bước xem trước. Tải **file lỗi** để sửa và import lại; chạy lại không tạo trùng.
 
@@ -431,7 +431,7 @@ Tab **Lời mời** liệt kê lời mời theo **trạng thái gửi** (Đã g�
 **Import nhiều người** (tab **Import** hoặc nút **Import file**)
 
 1. **Chọn gói**: gắn mọi người trong file vào một gói, hoặc dùng cột `package_code` trong file cho từng người. Bấm **Tải file mẫu** nếu chưa có (cột `email`, `full_name`, `employee_code`, `roles`, `department_name`, `package_code`).
-2. **Tải file**: `.csv` (UTF-8) hoặc `.xlsx`, tối đa 2 MB, tối đa 1.000 dòng.
+2. **Tải file**: `.csv` (UTF-8) hoặc `.xlsx`, tối đa 2 MB, tối đa 1.000 dòng. Giữ đúng tên cột ở dòng đầu; thứ tự cột không quan trọng.
 3. **Kiểm tra**: hệ thống đọc file (vài giây).
 4. **Xem trước**: số người sẽ thêm, dòng hợp lệ / lỗi, số chỗ cần và còn của từng gói. Lọc **Dòng lỗi**; **Tải file lỗi** để sửa và import lại. Bấm **Thêm {n} người**.
 5. **Kết quả**: "Đã thêm {n} người"; lời mời gửi ngay. Ai chưa gửi được lời mời thì bấm **Gửi lại lời mời**.
@@ -826,6 +826,8 @@ Người học còn cần **giữ chỗ trong một gói hiệu lực** chứa n
 | "Doanh nghiệp cần ít nhất một HR đang hoạt động…" | Đang gỡ vai trò / tạm ngưng / cho rời HR cuối cùng | Thêm hoặc kích hoạt HR khác trước. |
 | "Email này đang có trong doanh nghiệp…" | Người này đã là thành viên hoặc đang chờ lời mời | Tìm ở tab Thành viên; lời mời hết hạn thì gửi lại ở tab Lời mời. |
 | "File không đúng mẫu hoặc không đọc được…" | File import sai định dạng / mẫu | Dùng file mẫu, `.csv` UTF-8 hoặc `.xlsx`, dòng đầu là tên cột. |
+| "Dòng tiêu đề thiếu cột: …" / "Dòng tiêu đề lặp cột: …" | Tên cột ở dòng đầu bị sửa, xoá hoặc trùng | Đặt lại tên cột đúng như file mẫu. |
+| "File CSV không phải UTF-8…" | Excel lưu CSV bằng bảng mã cũ | Lưu lại dạng **CSV UTF-8** hoặc `.xlsx`. |
 | "Đã hết giờ làm bài, bài được chấm theo các câu đã lưu…" | Quiz hết giờ | Xem kết quả; còn lượt thì làm lại. |
 | "Bạn đã dùng hết số lần làm quiz này…" | Hết lượt | Điểm cao nhất vẫn được tính; cần thêm lượt thì liên hệ HR. |
 | "Người học đã nộp lại sau kết quả này nên không sửa được nữa…" | Đang chấm bài cũ trong khi người học đã nộp lại | Chấm lần nộp mới trong Chờ chấm. |
