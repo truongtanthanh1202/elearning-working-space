@@ -412,7 +412,7 @@ Mọi ngưỡng, mốc và tỉ lệ của B2B nằm ở bảng này; quy tắc 
 
 | Khoá | Ai đổi | Mặc định | Khoảng hợp lệ | Dùng ở | Khi đổi giá trị |
 |---|---|---|---|---|---|
-| `completion.mediaThresholdPct` | HR | 90 | 50–100 (%) | Hoàn thành bài video HLS/MP4, bài audio, chương sách nói, podcast (§9.1) | Áp cho các lần cập nhật tiến độ sau khi đổi. Đã hoàn thành không lùi (B26). Không tính lại hàng loạt: bài đang ở 85% khi ngưỡng hạ xuống 80% sẽ hoàn thành ở lần lưu tiến độ kế tiếp |
+| `completion.mediaThresholdPct` | HR | 90 | 50–100 (%) | Hoàn thành bài video HLS/MP4, bài audio, chương sách nói, podcast (§9.1) | Áp cho các lần cập nhật tiến độ sau khi đổi. Đã hoàn thành không lùi (B26). Không tính lại hàng loạt: bài đang ở 85% khi ngưỡng hạ xuống 80% sẽ hoàn thành ở lần lưu tiến độ kế tiếp. Server cho lệch tối đa 2 giây để bù làm tròn thời lượng, nên ngưỡng 100% vẫn đạt được khi xem hết |
 | `reminder.dueSoonDays` | HR | 7 | 1–30 (ngày) | Mục "sắp hết hạn" trên Hôm nay (B25) | Có hiệu lực ngay ở lần đọc kế tiếp |
 | `reminder.dueBeforeDays` | HR | [7, 1] | 1–3 mốc, mỗi mốc 1–30 ngày, không trùng | Nhắc trước hạn nghĩa vụ (B40) | Job theo lịch lần chạy tới. Mốc đã gửi không gửi lại (khoá chống trùng gồm mốc) |
 | `reminder.overdueIntervalDays` | HR | 7 | 1–30 (ngày) | Nhắc quá hạn tối đa 1 lần / N ngày (B40) | Job lần chạy tới |
