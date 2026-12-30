@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Trạng thái | Đã qua `/office-hours`, `/plan-ceo-review`, `/plan-eng-review`, `/plan-design-review` (04/12/2026). PO đã duyệt 10 mục mặc định cùng ngày (§17, "PO 04/12"); còn mở: §18. |
-| Nguồn yêu cầu | [`00-source-requirements.md`](00-source-requirements.md) — bản chép nguyên văn Doc "[B2B] Nghiệp vụ triển khai & Timeline" v2.4. Mã `B01–B42`, `U01–U16`, `Q01–Q12` trỏ về file đó; `B43`, `U17` do file này thêm (§9.2). |
+| Nguồn yêu cầu | [`00-source-requirements.md`](00-source-requirements.md) — bản chép nguyên văn Doc "[B2B] Nghiệp vụ triển khai & Timeline" v2.4. Mã `B01–B42`, `U01–U16`, `Q01–Q12` trỏ về file đó; `B43`, `U17`–`U19` do file này thêm (§9.2–9.4). |
 | Lịch sử quyết định | [`../designs/b2b-weup-for-business.md`](../designs/b2b-weup-for-business.md) — design doc, nhật ký 3 vòng review, lý do từng lựa chọn. |
 | Phạm vi file | Đặc tả tính năng, dữ liệu, API, giao diện, kiểm thử. **Không** chứa mốc thời gian, cổng G0–G5, tổ chức Agent hay ngân sách (quyết định 04/12/2026). |
 
@@ -85,6 +85,7 @@ Một hằng duy nhất ở core; `B2BGuard` dùng để chặn, `/b2b/me/spaces
 | `invite.send` (gửi, gửi lại, hủy lời mời) | ✓ | | | | DN |
 | `department.manage` (tạo/sửa/ngưng, phân công Manager) | ✓ | | | | DN |
 | `program.manage` | ✓ | | | | DN |
+| `setting.manage` (đổi 5 tham số DN tự cấu hình, §9.2) | ✓ | | | | DN |
 | `assignment.manage` (giao, gỡ, đổi hạn, ngoại lệ) | ✓ | | | | DN |
 | `report.view` (gồm giờ học) | ✓ | ✓ | | ✓ | DN / phòng ban |
 | `report.export` | ✓ | | | ✓ | DN |
@@ -103,13 +104,13 @@ Một hằng duy nhất ở core; `B2BGuard` dùng để chặn, `/b2b/me/spaces
 | Giờ học | Thời gian người học thực sự tương tác với nội dung, đo bằng heartbeat có kiểm soát (§9 B38) |
 | Membership | Quan hệ người – DN, có trạng thái, vai trò, phòng ban, các đợt tham gia |
 | Lời mời (invitation) | Một lần gửi link mời; token lưu dạng hash; gửi lại = lời mời mới |
-| Chương trình (program) | Chuỗi nội dung + quiz / bài thực hành theo thứ tự khuyến nghị; có phiên bản |
+| Chương trình (program) | Chuỗi nội dung + quiz / bài thực hành có thứ tự; học tự do (mặc định) hoặc **học theo thứ tự** khi HR bật; có phiên bản |
 | Đợt giao (assignment batch) | Một lần HR giao chương trình/nội dung cho danh sách người tại thời điểm giao |
 | Nghĩa vụ (obligation) | Việc học bắt buộc của một người, sinh từ một đợt giao; có hạn, trạng thái, nguồn |
 | Attempt | Một lần học/làm của một người cho một nghĩa vụ hoặc một lần học tự chọn; tiến độ B2B gắn vào attempt |
 | Chế độ truy cập | `ok` / `setup_only` / `read_only` / `blocked`, tính từ trạng thái DN + gói + thời điểm (§6.1) |
 | Mã trao phiên (handoff code) | Mã một lần để chuyển đăng nhập từ web cá nhân sang cổng B2B (§5) |
-| Tham số cấu hình (setting) | Một ngưỡng / mốc có **mặc định cố định trong hệ thống** (`B2B_SETTING_DEFAULTS`); WeUp ghi đè cho từng DN trên CMS theo hợp đồng. Giá trị hiệu lực = ghi đè của DN nếu có, không thì mặc định (§9.2) |
+| Tham số cấu hình (setting) | Một ngưỡng / mốc có **mặc định cố định trong hệ thống** (`B2B_SETTING_DEFAULTS`). Mỗi khoá có một bên quản: **DN** (HR tự đổi trên cổng) hoặc **WeUp** (ghi đè theo hợp đồng trên CMS). Giá trị hiệu lực = giá trị riêng của DN nếu có, không thì mặc định (§9.2) |
 | Ân hạn vượt chỗ | Số ngày một gói được vượt chỗ trước khi ngừng cấp quyền học (`seat.overAllocationGraceDays`, mặc định 30) |
 
 ---
@@ -231,7 +232,7 @@ Hàm thuần, dùng chung cho `B2BGuard` và `/b2b/me/spaces`. Duyệt theo th�
 | 5 | DN hoạt động, không gói nào hiệu lực nhưng từng có (hết hạn / hủy / đang chờ gia hạn) | `read_only` | Báo cáo, export, lịch sử | Báo cáo, xem bài nộp | Chặn |
 | 6 | DN hoạt động, chưa từng có gói hiệu lực | `setup_only` | Thiết lập + báo cáo | Chặn | Chặn |
 
-"Thiết lập" = `department.manage`, `member.import`, `program.manage`. Gửi lời mời chỉ ở `ok`, trừ lời mời HR đầu tiên từ CMS (§9 B12).
+"Thiết lập" = `department.manage`, `member.import`, `program.manage`, `setting.manage`. Gửi lời mời chỉ ở `ok`, trừ lời mời HR đầu tiên từ CMS (§9 B12).
 
 ### 6.2 `B2BGuard`
 
@@ -273,15 +274,15 @@ Postgres + Drizzle, schema của core. Tên bảng dự kiến; `/plan-eng-revie
 | | `org_invitations` | `membership_id`, `email`, `token_hash` (SHA-256), `send_status` (`pending` / `sent` / `failed`), `attempts`, `last_error`, `sent_at`, `expires_at` (gửi + `invite.expiryDays`, mặc định 14 ngày; lưu cố định lúc tạo), `accepted_at`, `revoked_at`; index `(org_id, send_status)` (R4) |
 | | `org_departments`, `org_department_members`, `org_department_managers` | tên khác bảng `departments` hiện có; index `org_department_members (membership_id)` |
 | | `org_import_jobs`, `org_import_rows` | nguồn (CMS / cổng), file, trạng thái, kết quả theo dòng |
-| b2b-learning | `programs`, `program_versions`, `program_items` | phiên bản bất biến khi đã giao (B24); item = nội dung / quiz / bài thực hành, thứ tự khuyến nghị |
+| b2b-learning | `programs`, `program_versions`, `program_items` | phiên bản bất biến khi đã giao (B24); item = nội dung / quiz / bài thực hành, có thứ tự. `programs.sequential`, `program_versions.sequential` (boolean, mặc định false) = học theo thứ tự; cờ học lần lượt từng bài của một khoá nằm trong `config.sequentialLessons` của item (B19) |
 | | `assignment_batches` | `org_id`, `program_version_id` hoặc `content_id`, `assigned_by`, `assigned_at`, `due_rule` (ngày cố định / số ngày từ lúc giao), `allow_credit_prior` |
 | | `obligations` | `batch_id`, `membership_id`, `department_id_at_assign` (B37), `due_at`, `status`, `removed_at`, `discontinued` (Q04); index `(org_id, status, due_at)`, `(org_id, department_id_at_assign)`; unique theo nghĩa vụ để giao trùng không tạo thừa (B23) |
-| | `b2b_attempts`, `b2b_lesson_progress` | attempt thuộc obligation hoặc học tự chọn; `credited_from` (B28, C7); tiến độ gộp đơn điệu (§9 B26) |
+| | `b2b_attempts`, `b2b_lesson_progress` | attempt thuộc obligation hoặc học tự chọn; `credited_from` (B28, C7); `sequential_lessons` (boolean, mặc định false) chụp cờ khoá bài lúc bắt đầu lần học (B19); tiến độ gộp đơn điệu (§9 B26) |
 | b2b-assessment | `quizzes`, `quiz_questions`, `quiz_attempts`, `quiz_attempt_answers` | quiz thuộc một DN (`org_id`), HR soạn trên cổng; `started_at` server, `deadline_at`, điểm, lần hợp lệ (R8) |
 | | `submissions`, `submission_reviews` | tệp riêng tư, lần nộp, kết quả `pass` / `fail` / `resubmit`, nhật ký sửa kết quả (B33) |
 | | `b2b_learning_time_daily` | `membership_id`, `attempt_id`, `date` (Asia/Ho_Chi_Minh), `active_seconds`, `capped` (bool); unique `(membership_id, attempt_id, date)`; index `(org_id, date)` — giờ học (§9 B38) |
 | b2b-reporting | — | đọc từ `obligations` / `b2b_attempts` / `b2b_learning_time_daily`; không bảng tổng hợp khác ở phase Web (R12) |
-| b2b-org | `b2b_settings` | chỉ chứa **ghi đè theo DN**: `org_id` (NOT NULL), `key`, `value` (jsonb, kiểm theo khoá ở §9.2), `contract_ref` (bắt buộc), `reason`, `updated_by`, `updated_at`; unique `(org_id, key)`. Không có dòng = dùng mặc định trong code. Lịch sử thay đổi ghi vào nhật ký thao tác (U13) |
+| b2b-org | `b2b_settings` | chỉ chứa **giá trị riêng theo DN**: `org_id` (NOT NULL), `key`, `value` (jsonb, kiểm theo khoá ở §9.2), `contract_ref`, `reason` (bắt buộc với khoá WeUp quản, null khi HR đặt), `updated_by`, `updated_at`; unique `(org_id, key)`. Không có dòng = dùng mặc định trong code. Lịch sử thay đổi ghi vào nhật ký thao tác (U13) |
 | dùng lại | `notifications` (có sẵn) | thêm `org_id` (null = B2C); B2C lọc `org_id IS NULL` (R11) |
 
 **Cấp chỗ nguyên tử (R2):** trong một transaction, `SELECT … FROM organizations WHERE id = $1 FOR UPDATE`, rồi với **từng gói** liên quan đếm chỗ đang giữ (`org_package_seats.released_at` null, membership `imported` / `invited` còn `expires_at > now()` / `active` / `suspended`), so với `seats_purchased` của gói đó, rồi mới chèn chỗ / đổi trạng thái. Dùng chung cho mời, import, thêm tay, gắn / gỡ gói, kích hoạt lại, đổi gói; không có cột đếm riêng. Cùng khoá giữ bất biến "luôn còn ≥ 1 HR `active`" (B05).
@@ -356,7 +357,7 @@ Giá trị trong ngoặc "mặc định …" là mặc định cố định tron
 | B16 | Học tự chọn (Kho học) khác học bắt buộc; không vào mẫu số; giao sau đó → nghĩa vụ mới, công nhận kết quả cũ theo B28 | C7 |
 | B17 | Gỡ nội dung khỏi một gói: cảnh báo số người / nhiệm vụ ảnh hưởng; người không còn nội dung đó ở gói nào khác thì chặn học tiếp, giữ tiến độ, nghĩa vụ `discontinued`, loại khỏi mẫu số. Áp cho cả nghĩa vụ giao trực tiếp nội dung đó **và nghĩa vụ giao qua chương trình (phiên bản) có chứa nội dung đó — ngừng cả nghĩa vụ**; nghĩa vụ đã hoàn thành / đã gỡ giữ nguyên; mỗi nghĩa vụ đổi trạng thái ghi `obligation_events`. Số "bị ảnh hưởng" trong hộp xác nhận tính đúng tập này | Q04 (PO 04/12; mở rộng cho chương trình PO 14/12) |
 | B18 | WeUp chuẩn bị nội dung bằng công cụ hiện có; liên kết nội dung với gói trên CMS | §10.3 |
-| B19 | Chương trình theo thứ tự khuyến nghị, không khoá tuần tự | Q05 (PO 04/12) |
+| B19 | Chương trình có thứ tự. Mặc định học tự do; HR bật được **Học theo thứ tự** cho cả chương trình (xong mục trước mới mở mục sau) và **Học lần lượt từng bài** cho từng khoá học trong chương trình (xong bài trước mới mở bài sau). Server chặn cả khi gọi thẳng API. Chỉ áp cho phiên bản phát hành mới và đợt giao mới | §9.3 (người dùng 30/12, thay Q05) |
 | B20 | Giao cho cá nhân / phòng ban / nhóm chọn; người nhận không có chỗ trong gói chứa nội dung được liệt kê ở bước xem trước và bỏ qua (không tạo nghĩa vụ); đợt giao lưu người giao, thời điểm, phiên bản, hạn; giao hàng loạt chạy nền, khoá idempotent `(batch, membership)` | §6.3, §7 |
 | B21 | Người nhận chốt tại thời điểm giao; HR thấy danh sách "chưa được giao" để bổ sung | C8, CEO-2 |
 | B22 | Hạn = ngày cố định hoặc số ngày từ lúc giao; quá hạn vẫn học được, "quá hạn" là cờ; đổi hạn có lịch sử, ngoại lệ theo người | §8 |
@@ -367,20 +368,20 @@ Giá trị trong ngoặc "mặc định …" là mặc định cố định tron
 | B27 | Mỗi loại nội dung hoàn thành theo bảng §9.1; chương trình hoàn thành khi xong các mục bắt buộc và đạt đánh giá (nếu có). Hoàn thành bằng tay lưu nguồn `manual` để báo cáo phân biệt | §8, §9.1 |
 | B28 | Mặc định không tính tiến độ trước ngày giao; HR bật "cho công nhận kết quả cũ" theo chương trình, người học tự bấm "Dùng kết quả đã có" (lưu nguồn + thời điểm); quiz / bài nộp vẫn làm mới; học lại tạo attempt mới | C7 |
 | B29 | Báo cáo DN chỉ gồm hoạt động thuộc không gian DN | P4 |
-| B30 | Quiz: **HR soạn bộ câu hỏi của DN trên cổng** (khu Chương trình; câu một / nhiều lựa chọn, đáp án đúng), quiz chỉ dùng trong DN đó, không cần gắn nội dung trong gói; WeUp không soạn quiz trên CMS. Điểm cao nhất trong lần hợp lệ; số lần, điểm đạt, số câu, thời gian cấu hình ở mục chương trình; hạn ở server, autosave, job chốt attempt bỏ dở. Sửa bộ câu hỏi không đổi lần làm đã bắt đầu (câu hỏi được chụp vào attempt) | Q07 (PO 04/12), R8, soạn quiz PO 14/12 |
+| B30 | Quiz: **HR soạn bộ câu hỏi của DN trên cổng** (khu Chương trình; câu một / nhiều lựa chọn, đáp án đúng), quiz chỉ dùng trong DN đó, không cần gắn nội dung trong gói; WeUp không soạn quiz trên CMS. Điểm cao nhất trong lần hợp lệ; số lần, điểm đạt, số câu, thời gian cấu hình ở mục chương trình; hạn ở server, autosave, job chốt attempt bỏ dở. Sửa bộ câu hỏi không đổi lần làm đã bắt đầu (câu hỏi được chụp vào attempt). **Nhập câu hỏi từ Excel** (một quiz mỗi lần): HR tải file theo mẫu, xem câu hợp lệ và dòng lỗi, chọn thêm vào sau hoặc thay toàn bộ, câu hỏi đổ vào màn soạn; chỉ lưu khi HR bấm lưu (§9.4) | Q07 (PO 04/12), R8, soạn quiz PO 14/12, import người dùng 30/12 |
 | B31 | Nộp văn bản / tệp, tệp riêng tư, URL ký ngắn hạn; chỉ nhận pdf, docx, xlsx, pptx, png, jpg, ≤ 20 MB / tệp, ≤ 5 tệp / lần nộp (cố định, kiểm cả ở server theo nội dung tệp, không chỉ đuôi) | §10.2, §9.2 (PO 08/12) |
-| B32 | Manager chấm trong nhóm; bài của người chưa có Manager → HR chấm qua bộ lọc "Chưa có người chấm" | Q07, P7-2 |
+| B32 | Manager chấm trong nhóm; bài của người chưa có Manager → HR chấm qua bộ lọc "Chưa có người chấm"; không ai tự chấm bài của mình. Bài của HR mà phòng ban không có Manager và DN không còn HR nào khác thì chưa ai chấm được: Tổng quan và Chờ chấm nhắc phân Manager hoặc thêm HR (QA 24/12 #80.1) | Q07, P7-2 |
 | B33 | Kết quả: chưa làm / đang làm / đã nộp / chờ đánh giá / đạt / cần làm lại; trễ hạn là cờ, tính theo **lúc người học làm xong** (muộn nhất trong: lúc xong nội dung, lúc nộp lần bài được chấm Đạt, lúc nộp lần quiz đạt — hết giờ thì lấy hạn làm bài), không theo lúc chấm hay lúc job chốt (người dùng 15/12); sửa kết quả cần quyền + lý do + nhật ký. Quyền sửa: HR sửa mọi kết quả trong DN, Manager sửa bài trong phòng ban mình. Nghĩa vụ đã hoàn thành **không lùi** khi kết quả bị sửa từ Đạt sang kết quả khác (nhật ký vẫn ghi trước–sau). Khi chấm: **Chưa đạt** và **Cần làm lại** bắt buộc nhận xét; chỉ **Cần làm lại** mở cho người học nộp lại, **Chưa đạt** là kết quả cuối của bài nộp đó (người dùng 14/12) | §8 |
 | B34 | Không ngân hàng đề nâng cao, chống gian lận, AI chấm | §1 |
 | B35 | HR: số chỗ theo từng gói, kích hoạt, hoạt động, giờ học, nhiệm vụ đúng hạn / quá hạn, bài chờ chấm; Manager trong nhóm; CEO toàn DN và xem bài nộp từng người (chỉ đọc, ghi nhật ký); WeUp xem tình trạng trên CMS | Q08 (PO 04/12), §12 |
 | B36 | Tỉ lệ hoàn thành = nghĩa vụ đạt / nghĩa vụ hợp lệ (loại removed, discontinued, bản ghi trùng); người đã rời lọc riêng: báo cáo **mặc định không gồm người đã rời**, bật lọc "Gồm người đã rời" (`includeLeft=true`) mới tính (người dùng 14/12) | R12 |
-| B37 | Người nhiều phòng ban đếm một lần ở tổng DN; báo cáo phòng ban theo `department_id_at_assign`; múi giờ Asia/Ho_Chi_Minh | §7 |
+| B37 | Người nhiều phòng ban đếm một lần ở tổng DN; báo cáo phòng ban theo `department_id_at_assign`; với Manager, nhiệm vụ giao trước khi người học vào phòng ban được xếp vào phòng ban hiện tại mà mình quản lý (QA 24/12 #85.1); múi giờ Asia/Ho_Chi_Minh | §7 |
 | B38 | **Hiển thị giờ học thực tế** = thời gian tương tác đo bằng heartbeat: client gửi mỗi 30 giây khi trang học đang hiển thị **và** (video/audio đang phát **hoặc** có tương tác cuộn / phím / chạm trong 60 giây gần nhất); server cộng tối đa 30 giây mỗi heartbeat hợp lệ, **tính một lần theo người** dù mở nhiều tab / thiết bị cùng lúc, trần 12 giờ / người / ngày (vượt trần đánh dấu `capped` để soát); không dùng thời lượng danh nghĩa của nội dung hay số lần gọi API. Người học thấy giờ học của chính mình | C12 (PO 04/12) |
 | B39 | Export CSV / Excel cùng bộ lọc và quyền; chạy nền, stream, link ký có hạn; escape ô bắt đầu `= + - @` tab CR; dashboard = export = đối soát. **File xuất dùng chung trong DN:** mọi người có `report.export` của DN thấy danh sách lần xuất (kèm người tạo) và tải được; tệp giữ 7 ngày, link tải hết hạn sau 10 phút, kiểm quyền lúc tải (người dùng 14/12). **Trần export:** bảng nghĩa vụ tối đa 100.000 dòng / lần xuất; vượt trần thì vẫn xuất 100.000 dòng đầu, lần xuất đánh dấu `truncated = true` (kèm `rowLimit`, trả trong danh sách và chi tiết), dòng đầu tệp là cảnh báo "Chỉ gồm 100.000 dòng đầu… hãy lọc hẹp kỳ / phòng ban", chuông `export_ready` nêu việc bị cắt (người dùng 15/12). Lần xuất `pending` / `processing` quá 30 phút coi là kẹt → `failed` + chuông `b2b_report_export_failed` | R12, S3-1 |
 | B40 | Thông báo: mời, giao học (người được giao khi còn "được mời" nhận 1 chuông tóm tắt lúc nhận lời mời, người dùng 18/12), nhắc hạn (`reminder.dueBeforeDays`, mặc định 7 và 1 ngày), quá hạn (≤ 1 lần / `reminder.overdueIntervalDays` ngày, mặc định 7), nhận bài, phản hồi, hợp đồng (`reminder.contractBeforeDays`, mặc định 30 và 7 ngày), vượt chỗ (`reminder.overAllocationBeforeDays` trước mốc khoá), lỗi. **Kênh:** chỉ chuông thông báo trong cổng (phase Web cập nhật mỗi 60 giây, dừng khi tab ẩn; realtime làm sau), có trang Thông báo xem toàn bộ lịch sử (§12.1), **không gửi email** cho các loại này để tránh spam; email chỉ dùng cho lời mời (B12) (người dùng 14/12); không web push; chống gửi trùng khi retry (khoá gồm sự kiện + người + mốc) | S1-1, C14 (PO 04/12, sửa 14/12), §9.2 |
 | B41 | Không có email nhắc nên không cần tuỳ chọn tắt email nhắc (người dùng 14/12). Email lời mời chỉ chứa dữ liệu tối thiểu | §13 |
 | B42 | CMS: DN, nhiều gói, nội dung từng gói, số chỗ theo gói, HR đầu tiên, import, bàn giao, gia hạn / hủy, chuyển người giữa gói, cờ vượt chỗ, lời mời lỗi, nhật ký, cấu hình ngưỡng (chung + theo DN) | §10.4, §12 |
-| B43 | Chín tham số ở §9.2 nhóm A có mặc định cố định trong hệ thống; WeUp chỉ **ghi đè theo DN** trên CMS khi hợp đồng khác (bắt buộc mã hợp đồng / phụ lục + lý do), không có màn sửa mặc định. Giá trị hiệu lực = ghi đè ?? mặc định, đọc qua cache, xoá cache khi lưu. Server kiểm khoảng hợp lệ (`SETTING_INVALID`). Mọi lần đổi ghi nhật ký (người, trước–sau, lý do). Giảm ân hạn vượt chỗ của một DN phải xem trước gói của DN đó bị khoá ngay rồi mới xác nhận | §9.2, §10.4 (PO 08/12) |
+| B43 | Chín tham số ở §9.2 nhóm A có mặc định cố định trong hệ thống, không có màn sửa mặc định. **Năm khoá do DN quản**: HR tự đổi trên cổng (màn Cấu hình), không cần mã hợp đồng hay lý do; CMS chỉ xem, server từ chối nếu CMS ghi (`SETTING_MANAGED_BY_ORG`). **Bốn khoá do WeUp quản**: WeUp ghi đè theo DN trên CMS khi hợp đồng khác (bắt buộc mã hợp đồng / phụ lục + lý do); cổng không thấy và không ghi được. Giá trị hiệu lực = giá trị riêng ?? mặc định, đọc qua cache, xoá cache khi lưu. Server kiểm khoảng hợp lệ (`SETTING_INVALID`). Mọi lần đổi ghi nhật ký (người, trước–sau). Giảm ân hạn vượt chỗ của một DN phải xem trước gói của DN đó bị khoá ngay rồi mới xác nhận | §9.2, §10.3, §10.4 (PO 08/12; người dùng 30/12) |
 
 ### 9.1 Hoàn thành và học tiếp theo loại nội dung (chốt 07/12/2026)
 
@@ -389,7 +390,7 @@ Thống nhất cho B2B; khác web cá nhân ở các dòng ghi "mới" / "sửa"
 | Loại | Hoàn thành khi | Học tiếp từ | So với web cá nhân |
 |---|---|---|---|
 | Bài video HLS/MP4 | Xem ≥ ngưỡng nghe/xem của thời lượng (mặc định 90%) | Giây đã lưu | Giữ |
-| Bài video YouTube | Người học bấm "Đã xem xong" (không đo được thời lượng); nguồn `manual` | Đầu bài | Thêm nút rõ ràng |
+| Bài video YouTube (nhận theo link, không theo loại bài trên CMS) | Người học bấm "Đã xem xong" (không đo được thời lượng); nguồn `manual` | Đầu bài | Thêm nút rõ ràng |
 | Bài audio | Nghe ≥ ngưỡng nghe/xem (mặc định 90%) | Giây đã lưu | Mới: web cá nhân không lưu tiến độ audio |
 | Bài tài liệu PDF | Mở tới trang cuối (kể cả qua thanh kéo / nhập số trang / chế độ cuộn) | Trang đã lưu | Sửa: PDF 1 trang và nhảy trang vẫn hoàn thành |
 | Bài tài liệu Office | Bấm "Đã đọc xong"; nguồn `manual` | — | Mới |
@@ -407,27 +408,30 @@ Ghi chú và highlight ebook là dữ liệu riêng của người học trong k
 
 Mọi ngưỡng, mốc và tỉ lệ của B2B nằm ở bảng này; quy tắc ở §9 chỉ dẫn tới khoá. Bốn nhóm theo **ai được chỉnh**.
 
-**Nhóm A — mặc định cố định trong hệ thống; WeUp ghi đè theo DN trên CMS (B43).** Cột "Mặc định" là hằng `B2B_SETTING_DEFAULTS` trong core; cột "Khi đổi giá trị" áp cho việc ghi đè / về mặc định của một DN.
+**Nhóm A — mặc định cố định trong hệ thống; đổi theo từng DN (B43).** Cột "Mặc định" là hằng `B2B_SETTING_DEFAULTS` trong core; cột "Ai đổi" là `managedBy` của khoá (`org` = HR trên cổng, `weup` = WeUp trên CMS); cột "Khi đổi giá trị" áp cho cả đổi và về mặc định của một DN.
 
-| Khoá | Mặc định | Khoảng hợp lệ | Dùng ở | Khi đổi giá trị |
-|---|---|---|---|---|
-| `completion.mediaThresholdPct` | 90 | 50–100 (%) | Hoàn thành bài video HLS/MP4, bài audio, chương sách nói, podcast (§9.1) | Áp cho các lần cập nhật tiến độ sau khi đổi. Đã hoàn thành không lùi (B26). Không tính lại hàng loạt: bài đang ở 85% khi ngưỡng hạ xuống 80% sẽ hoàn thành ở lần lưu tiến độ kế tiếp |
-| `reminder.dueSoonDays` | 7 | 1–30 (ngày) | Mục "sắp hết hạn" trên Hôm nay (B25) | Có hiệu lực ngay ở lần đọc kế tiếp |
-| `reminder.dueBeforeDays` | [7, 1] | 1–3 mốc, mỗi mốc 1–30 ngày, không trùng | Nhắc trước hạn nghĩa vụ (B40) | Job theo lịch lần chạy tới. Mốc đã gửi không gửi lại (khoá chống trùng gồm mốc) |
-| `reminder.overdueIntervalDays` | 7 | 1–30 (ngày) | Nhắc quá hạn tối đa 1 lần / N ngày (B40) | Job lần chạy tới |
-| `reminder.contractBeforeDays` | [30, 7] | 1–3 mốc, mỗi mốc 1–90 ngày | Nhắc gói sắp hết hiệu lực cho HR / CEO (B40) | Job lần chạy tới |
-| `reminder.overAllocationBeforeDays` | [7, 1] | 1–3 mốc, mỗi mốc < ân hạn | Nhắc HR trước mốc khoá gói vượt chỗ (B09) | Job lần chạy tới |
-| `review.pendingAlertDays` | 3 | 1–14 (ngày) | Việc cần xử lý trên Tổng quan HR: "bài chờ chấm > N ngày" (§12.2) | Có hiệu lực ngay |
-| `seat.overAllocationGraceDays` | 30 | 7–90 (ngày) | Mốc khoá quyền học của gói vượt chỗ (B09, §7, §8) | Mốc khoá tính lúc đọc nên đổi có hiệu lực ngay với gói đang vượt của DN. **Giảm** ân hạn: CMS gọi xem trước, hiện các gói của DN sẽ bị khoá ngay, bắt xác nhận. Mốc nhắc lớn hơn ân hạn mới → `SETTING_INVALID` |
-| `invite.expiryDays` | 14 | 3–30 (ngày) | Hạn link mời (B12) | Chỉ lời mời tạo sau khi đổi; `expires_at` của lời mời đã gửi giữ nguyên |
+| Khoá | Ai đổi | Mặc định | Khoảng hợp lệ | Dùng ở | Khi đổi giá trị |
+|---|---|---|---|---|---|
+| `completion.mediaThresholdPct` | HR | 90 | 50–100 (%) | Hoàn thành bài video HLS/MP4, bài audio, chương sách nói, podcast (§9.1) | Áp cho các lần cập nhật tiến độ sau khi đổi. Đã hoàn thành không lùi (B26). Không tính lại hàng loạt: bài đang ở 85% khi ngưỡng hạ xuống 80% sẽ hoàn thành ở lần lưu tiến độ kế tiếp |
+| `reminder.dueSoonDays` | HR | 7 | 1–30 (ngày) | Mục "sắp hết hạn" trên Hôm nay (B25) | Có hiệu lực ngay ở lần đọc kế tiếp |
+| `reminder.dueBeforeDays` | HR | [7, 1] | 1–3 mốc, mỗi mốc 1–30 ngày, không trùng | Nhắc trước hạn nghĩa vụ (B40) | Job theo lịch lần chạy tới. Mốc đã gửi không gửi lại (khoá chống trùng gồm mốc) |
+| `reminder.overdueIntervalDays` | HR | 7 | 1–30 (ngày) | Nhắc quá hạn tối đa 1 lần / N ngày (B40) | Job lần chạy tới |
+| `reminder.contractBeforeDays` | WeUp | [30, 7] | 1–3 mốc, mỗi mốc 1–90 ngày | Nhắc gói sắp hết hiệu lực cho HR / CEO (B40) | Job lần chạy tới |
+| `reminder.overAllocationBeforeDays` | WeUp | [7, 1] | 1–3 mốc, mỗi mốc < ân hạn | Nhắc HR trước mốc khoá gói vượt chỗ (B09) | Job lần chạy tới |
+| `review.pendingAlertDays` | HR | 3 | 1–14 (ngày) | Việc cần xử lý trên Tổng quan HR: "bài chờ chấm > N ngày" (§12.2) | Có hiệu lực ngay |
+| `seat.overAllocationGraceDays` | WeUp | 30 | 7–90 (ngày) | Mốc khoá quyền học của gói vượt chỗ (B09, §7, §8) | Mốc khoá tính lúc đọc nên đổi có hiệu lực ngay với gói đang vượt của DN. **Giảm** ân hạn: CMS gọi xem trước, hiện các gói của DN sẽ bị khoá ngay, bắt xác nhận. Mốc nhắc lớn hơn ân hạn mới → `SETTING_INVALID` |
+| `invite.expiryDays` | WeUp | 14 | 3–30 (ngày) | Hạn link mời (B12) | Chỉ lời mời tạo sau khi đổi; `expires_at` của lời mời đã gửi giữ nguyên |
 
 Quy tắc chung của nhóm A:
-- **Giá trị hiệu lực** của một DN = giá trị ghi đè của DN đó nếu có, không thì mặc định trong code. Mọi nơi dùng (guard, job, API cổng) đọc qua một hàm `resolveSetting(orgId, key)`; cache Redis theo `orgId`, xoá khi lưu; Redis lỗi → đọc Postgres (như §6.2).
-- **Ghi đè theo DN** cần mã hợp đồng / phụ lục và lý do; "Về mặc định" xoá ghi đè.
-- **Đổi mặc định** = sửa `B2B_SETTING_DEFAULTS` và bảng này, phát hành như một thay đổi code; áp cho mọi DN không ghi đè. Không có màn CMS sửa mặc định.
+- **Giá trị hiệu lực** của một DN = giá trị riêng của DN đó nếu có (HR đặt hoặc WeUp ghi đè), không thì mặc định trong code. Mọi nơi dùng (guard, job, API cổng) đọc qua một hàm `resolveSetting(orgId, key)`; cache Redis theo `orgId`, xoá khi lưu; Redis lỗi → đọc Postgres (như §6.2).
+- **Khoá HR đổi:** không cần mã hợp đồng hay lý do; đổi được khi DN hoạt động hoặc đang thiết lập, không đổi được khi hết gói (`read_only`). Giá trị WeUp đã ghi đè trước 30/12 vẫn áp dụng, HR sửa tiếp hoặc đưa về mặc định được. CMS chỉ xem.
+- **Khoá WeUp đổi:** cần mã hợp đồng / phụ lục và lý do. HR không thấy các khoá này.
+- "Về mặc định" xoá giá trị riêng.
+- `managedBy` luôn lấy từ hằng trong code, không lấy từ cache.
+- **Đổi mặc định** = sửa `B2B_SETTING_DEFAULTS` và bảng này, phát hành như một thay đổi code; áp cho mọi DN không có giá trị riêng. Không có màn sửa mặc định.
 - **Kiểm hợp lệ ở server**, sai trả `SETTING_INVALID` với `details` theo từng khoá; ràng buộc chéo (mốc nhắc vượt chỗ < ân hạn) kiểm theo giá trị hiệu lực của DN.
-- **Nhật ký:** mỗi lần ghi đè / về mặc định ghi người, khoá, trước–sau, mã hợp đồng, lý do vào nhật ký thao tác của DN (U13), xem ở tab Nhật ký trên CMS.
-- HR, Manager, CEO không chỉnh; cổng chỉ hiển thị kết quả đã áp giá trị hiệu lực (ví dụ số ngày còn lại trước khi khoá gói).
+- **Nhật ký:** mỗi lần đổi / về mặc định ghi người, khoá, trước–sau (thêm mã hợp đồng, lý do với khoá WeUp) vào nhật ký thao tác của DN (U13), xem ở tab Nhật ký trên CMS; thao tác từ cổng hiện là "HR đổi cấu hình".
+- Manager, CEO không chỉnh và không thấy màn Cấu hình; cổng hiển thị kết quả đã áp giá trị hiệu lực (ví dụ số ngày còn lại trước khi khoá gói).
 
 **Nhóm B — HR chỉnh trong cổng, theo quiz / chương trình / đợt giao.**
 
@@ -439,6 +443,8 @@ Quy tắc chung của nhóm A:
 | Thời gian làm (phút) | quiz | 20 | 1–180 |
 | Mục bắt buộc / không bắt buộc | mục trong chương trình | — | — |
 | Cho công nhận kết quả cũ (B28) | chương trình | tắt | — |
+| Học theo thứ tự (B19, §9.3) | chương trình | tắt | — |
+| Học lần lượt từng bài (B19, §9.3) | mục khoá học trong chương trình | tắt | — |
 | Hạn: ngày cố định hoặc số ngày từ lúc giao (B22) | đợt giao | — | 1–365 ngày |
 
 **Nhóm C — cố định trong hệ thống (không cấu hình).**
@@ -450,6 +456,7 @@ Quy tắc chung của nhóm A:
 | Trần giờ học | 12 giờ / người / ngày | như trên |
 | Số dòng import | ≤ 1.000 / lần | Bảo mật và tải (R9) |
 | Dung lượng file import | ≤ 2 MB, giải nén ≤ 20 MB | Bảo mật (R9) |
+| Số câu một quiz, gồm cả sau khi nhập từ Excel | ≤ 200 | Giới hạn của bộ câu hỏi (§9.4) |
 | Điều kiện hoàn thành không phải số | PDF / ebook tới trang cuối; YouTube, Office, bài viết bấm "Đã xem/đọc xong"; khoá học đủ bài; sách nói đủ chương | Quy tắc sản phẩm (§9.1) |
 | Tệp bài nộp (B31) | pdf, docx, xlsx, pptx, png, jpg; ≤ 20 MB / tệp; ≤ 5 tệp / lần nộp | Bảo mật và dung lượng lưu trữ; giống nhau cho mọi DN (PO 08/12) |
 
@@ -462,6 +469,34 @@ Ngưỡng cảnh báo vận hành và mục tiêu phi chức năng ở §13, kh�
 | Tỉ lệ hoàn thành | nghĩa vụ `completed` / nghĩa vụ hợp lệ (B36) | CEO Tổng hợp, HR Báo cáo |
 | Tỉ lệ đúng hạn | Nghĩa vụ hoàn thành trước hoặc đúng `due_at` / nghĩa vụ hợp lệ có `due_at` ≤ hôm nay | CEO Tổng hợp, HR Tổng quan |
 | Tỉ lệ kích hoạt | Membership `active` / (`active` + `invited` còn hạn), theo từng gói và toàn DN | HR Tổng quan |
+
+### 9.3 Học theo thứ tự (người dùng chốt 30/12/2026)
+
+Hai công tắc độc lập trong màn soạn chương trình, mặc định tắt: **Học theo thứ tự** (cả chương trình) và **Học lần lượt từng bài** (từng mục khoá học). Có thể bật một hoặc cả hai.
+
+| Mục đứng trước | Mở mục sau khi |
+|---|---|
+| Khoá học, ebook, sách nói, podcast, tài liệu | Đã hoàn thành (§9.1), gồm cả công nhận kết quả cũ (B28) |
+| Quiz | Đạt, **hoặc** đã hết số lần làm |
+| Bài thực hành | Đã nộp bài, không chờ chấm |
+| Mục không bắt buộc | Không chặn mục sau |
+
+- **Trong một khoá:** bài sau mở khi bài đứng trước theo mục lục đã hoàn thành. Chương sách nói không khoá.
+- **Không khoá lại:** mục / bài đã bắt đầu thì vẫn mở, kể cả khi kết quả của mục trước bị sửa. Nghĩa vụ đã hoàn thành thì mở hết để xem lại.
+- **Điều kiện hoàn thành chương trình không đổi** (B27): quiz bắt buộc phải đạt, bài thực hành phải được chấm Đạt. Hệ quả: người hết lượt quiz mà chưa đạt vẫn học tiếp được các mục sau, nhưng nghĩa vụ không hoàn thành và sẽ quá hạn.
+- **Phạm vi áp dụng:** cờ nằm trong phiên bản chương trình nên chỉ áp cho phiên bản phát hành mới và đợt giao mới; đợt đã giao giữ nguyên (B24). Giao nội dung lẻ không có công tắc; muốn khoá bài thì tạo chương trình có một khoá.
+- **Kho học** vẫn mở tự do và không tính vào lộ trình (B16).
+- **Chặn ở server:** mục khoá trả `ITEM_LOCKED` khi bắt đầu học, bắt đầu quiz, nộp bài; bài khoá trả `LESSON_LOCKED` khi xin media, lưu tiến độ, hoàn thành bài. API nội dung trả `locked` cho bài khoá và không gửi nội dung, danh sách tệp của bài đó. `POST submissions/uploads` không nhận nghĩa vụ nên không chặn; bước nộp bài chặn.
+- **Rủi ro vận hành:** một mục hoặc bài không mở được sẽ chặn các phần sau. Màn soạn nhắc HR kiểm nội dung trước khi phát hành.
+
+### 9.4 Nhập câu hỏi quiz từ Excel (người dùng chốt 30/12/2026)
+
+- **File:** `.xlsx` hoặc `.csv` UTF-8, ≤ 2 MB, đọc sheet đầu tiên, mỗi dòng một câu. File mẫu có sheet nhập và sheet hướng dẫn.
+- **Cột** (tra theo tên ở dòng tiêu đề, không phân biệt dấu, hoa thường, thứ tự): `Câu hỏi`, `Loại câu` (`Một đáp án` / `Nhiều đáp án`, để trống thì suy từ số đáp án đúng), `Lựa chọn A` … `Lựa chọn J` (2–10 lựa chọn, không bỏ trống ở giữa), `Đáp án đúng` (`B` hoặc `A, C`). Bắt buộc: `Câu hỏi`, `Lựa chọn A`, `Lựa chọn B`, `Đáp án đúng`.
+- **Ô đọc theo chữ hiển thị** trong Excel, nên `10%` hay ngày tháng giữ nguyên như HR thấy.
+- **Dòng lỗi** nêu số dòng và lý do, không nhập; dòng đúng vẫn nhập được. Lỗi cả file (sai loại, quá lớn, thiếu / lặp cột, quá 200 câu) thì không đọc câu nào.
+- **Ghép vào quiz:** thêm vào sau các câu đang có, hoặc thay toàn bộ; tổng không quá 200 câu. API chỉ đọc file và trả câu hỏi, không ghi dữ liệu.
+- Điểm đạt, số lần làm, số câu mỗi lần, thời gian vẫn đặt ở mục chương trình (nhóm B), không có trong file.
 
 ---
 
@@ -490,7 +525,7 @@ Ngưỡng cảnh báo vận hành và mục tiêu phi chức năng ở §13, kh�
 | GET | `/invitations/{token}` | `@Public` | `{ orgName, emailMasked, status }`; Kong không yêu cầu JWT |
 | POST | `/invitations/{token}/accept` | đăng nhập | email tài khoản phải trùng email mời; idempotent; `INVITE_EXPIRED`, `INVITE_EMAIL_MISMATCH`, `INVITE_NOT_FOUND`, `SEAT_LIMIT_REACHED` |
 | GET | `/me/spaces` | đăng nhập | `{ personal, orgs[{orgId, slug, name, logoUrl, roles[], accessState, reason, allowedActions[]}], pendingInvitations[{invitationId, orgName, expiresAt}] }` |
-| GET | `/orgs/{orgId}/overview` | `report.view` (HR) | checklist thiết lập (khi `setup_only`), việc cần xử lý, số chỗ **theo từng gói** (đã mua / đang giữ / còn lại / vượt từ ngày), tiến độ, giờ học |
+| GET | `/orgs/{orgId}/overview` | `report.view` (HR) | checklist thiết lập (khi `setup_only`), việc cần xử lý, số chỗ **theo từng gói** (đã mua / đang giữ / còn lại / vượt từ ngày), tiến độ, giờ học, `inviteExpiryDays` (số ngày hiệu lực link mời), `pendingReviews.ownUngradableCount` |
 | GET | `/orgs/{orgId}/packages` | `member.manage` / `report.view` | các gói của DN, hiệu lực, chỗ |
 | GET | `/orgs/{orgId}/members` | `member.manage` / `team.view` | lọc trạng thái, phòng ban, gói, "chưa có gói", tìm; keyset |
 | POST | `/orgs/{orgId}/members` | `member.manage` | thêm một người `{ email, roles, departmentIds, packageIds[] }` (cấp chỗ R2) |
@@ -507,8 +542,10 @@ Ngưỡng cảnh báo vận hành và mục tiêu phi chức năng ở §13, kh�
 | GET | `/orgs/{orgId}/imports` | `member.import` | lịch sử import của DN (keyset): tên file, lúc, nguồn CMS / cổng, người tạo (`createdByName`, hiện cả nhân viên WeUp khi import từ CMS — không che), trạng thái, số thêm / lỗi, có file lỗi |
 | GET / POST / PATCH / DELETE | `/orgs/{orgId}/departments[/{id}]` | `department.manage` | không xoá phòng ban còn người / dữ liệu |
 | PUT | `/orgs/{orgId}/departments/{id}/managers` | `department.manage` | phân công Manager |
+| GET | `/orgs/{orgId}/settings` | `setting.manage` | 5 khoá DN quản (§9.2): `{ key, value, default, range, source, updatedAt }[]` |
+| PUT / DELETE | `/orgs/{orgId}/settings/{key}` | `setting.manage` | PUT `{ value }` đổi; DELETE về mặc định. Khoá WeUp quản hoặc không tồn tại → `SETTING_NOT_FOUND` (404); sai khoảng → `SETTING_INVALID` |
 | GET | `/orgs/{orgId}/catalog` | `learn.self` / `program.manage` | người học: nội dung các gói hiệu lực mình giữ chỗ; HR: nội dung mọi gói hiệu lực của DN (lọc theo gói) |
-| GET / POST | `/orgs/{orgId}/programs` | `program.manage` | |
+| GET / POST | `/orgs/{orgId}/programs` | `program.manage` | thân có `sequential`; mục khoá học có `config.sequentialLessons` (§9.3) |
 | GET / PATCH | `/orgs/{orgId}/programs/{id}` | `program.manage` | sửa bản nháp |
 | POST | `/orgs/{orgId}/programs/{id}/versions` | `program.manage` | phát hành phiên bản bất biến |
 | POST | `/orgs/{orgId}/assignment-batches/preview` | `assignment.manage` | cùng body như tạo đợt → danh sách người sẽ được giao và người bị bỏ qua (không có chỗ trong gói chứa nội dung, nghĩa vụ trùng) |
@@ -518,28 +555,30 @@ Ngưỡng cảnh báo vận hành và mục tiêu phi chức năng ở §13, kh�
 | PATCH | `/orgs/{orgId}/obligations/{id}` | `assignment.manage` | đổi hạn / ngoại lệ (có lịch sử) |
 | DELETE | `/orgs/{orgId}/obligations/{id}` | `assignment.manage` | gỡ nhiệm vụ, giữ dấu vết |
 | GET | `/orgs/{orgId}/me/today` | `learn.self` | 3 khối của Hôm nay + `seat { learnable, reason: no_seat \| package_locked \| null }` (hết chỗ vẫn trả 200) |
-| GET | `/orgs/{orgId}/me/obligations[/{id}]` | `learn.self` | lộ trình của tôi |
+| GET | `/orgs/{orgId}/me/obligations[/{id}]` | `learn.self` | lộ trình của tôi; chi tiết trả `target.sequential`, mỗi mục có `locked` và `blockedBy { itemType, refId, name } \| null` (§9.3) |
 | POST | `/orgs/{orgId}/me/obligations/{id}/credit-prior` | `credit.prior` | chỉ khi `allowCreditPrior` |
-| POST | `/orgs/{orgId}/attempts` | `learn.self` | `{ obligationId \| contentId }` → `{ attemptId }` |
-| GET | `/orgs/{orgId}/attempts/{id}/contents/{contentId}` | `learn.self` | cấu trúc nội dung; kiểm quyền nội dung |
-| GET | `/orgs/{orgId}/attempts/{id}/media/{assetId}` | `learn.self` | URL ký ngắn hạn |
-| PUT | `/orgs/{orgId}/attempts/{id}/progress` | `learn.self` | `{ lessonId, watchedSeconds, position, completed, clientUpdatedAt }`; gộp đơn điệu (R7) |
+| POST | `/orgs/{orgId}/attempts` | `learn.self` | `{ obligationId \| contentId }` → `{ attemptId }`; mục đang khoá → `ITEM_LOCKED` |
+| GET | `/orgs/{orgId}/attempts/{id}/contents/{contentId}` | `learn.self` | cấu trúc nội dung; kiểm quyền nội dung; trả `sequentialLessons` và `locked` từng bài |
+| GET | `/orgs/{orgId}/attempts/{id}/media/{assetId}` | `learn.self` | URL ký ngắn hạn; bài đang khoá → `LESSON_LOCKED` |
+| PUT | `/orgs/{orgId}/attempts/{id}/progress` | `learn.self` | `{ lessonId, watchedSeconds, position, completed, clientUpdatedAt }`; gộp đơn điệu (R7); bài đang khoá → `LESSON_LOCKED` |
 | POST | `/orgs/{orgId}/attempts/{id}/heartbeat` | `learn.self` | `{ mode: playing \| reading, clientTs }` mỗi 30 giây → 204; server áp quy tắc giờ học B38 (khoá Redis theo người để chỉ tính một lần) |
-| POST | `/orgs/{orgId}/attempts/{id}/lessons/{lessonId}/complete` | `learn.self` | `{ source: auto \| manual }`; điều kiện theo loại bài ở §9.1 (server kiểm `auto` với tiến độ đã lưu) |
+| POST | `/orgs/{orgId}/attempts/{id}/lessons/{lessonId}/complete` | `learn.self` | `{ source: auto \| manual }`; điều kiện theo loại bài ở §9.1 (server kiểm `auto` với tiến độ đã lưu); bài đang khoá → `LESSON_LOCKED` |
 | GET / POST / PATCH / DELETE | `/orgs/{orgId}/me/notes[/{id}]` | `learn.self` | ghi chú + highlight ebook `{ contentId, page, range?, color, text ≤ 200 }`; riêng của membership, không vào báo cáo |
 | GET / POST | `/orgs/{orgId}/quizzes` | `program.manage` | bộ câu hỏi của DN: danh sách (tìm, phân trang), tạo `{ title, description?, questions[{ type: single \| multiple, prompt, options[{ text, correct }] }] }` |
+| GET | `/orgs/{orgId}/quizzes/import-template` | `program.manage` | file mẫu `.xlsx` (§9.4) |
+| POST | `/orgs/{orgId}/quizzes/import` | `program.manage` | multipart file → `{ totalRows, questions[], errors[{ rowIndex, prompt, reason }] }`; chỉ đọc, không ghi dữ liệu. Lỗi cả file: `IMPORT_FILE_REQUIRED`, `IMPORT_FILE_INVALID`, `IMPORT_FILE_TOO_LARGE`, `IMPORT_TOO_MANY_ROWS` |
 | GET / PATCH / DELETE | `/orgs/{orgId}/quizzes/{quizId}` | `program.manage` | xem (kèm đáp án đúng, chỉ HR), sửa, ngưng dùng; quiz đang nằm trong phiên bản chương trình đã phát hành thì không xoá cứng |
-| POST | `/orgs/{orgId}/quiz-attempts` | `learn.self` | `{ quizId, obligationId }` → `{ attemptId, startedAt, deadlineAt }`; quiz phải thuộc DN và nằm trong nghĩa vụ |
+| POST | `/orgs/{orgId}/quiz-attempts` | `learn.self` | `{ quizId, obligationId }` → `{ attemptId, startedAt, deadlineAt }`; quiz phải thuộc DN và nằm trong nghĩa vụ; mục đang khoá → `ITEM_LOCKED` |
 | PUT | `/orgs/{orgId}/quiz-attempts/{id}/answers/{questionId}` | `learn.self` | autosave; sau hạn → `QUIZ_DEADLINE_PASSED` |
 | POST | `/orgs/{orgId}/quiz-attempts/{id}/submit` | `learn.self` | idempotent |
 | POST | `/orgs/{orgId}/submissions/uploads` | `learn.self` | URL upload ký |
-| POST | `/orgs/{orgId}/submissions` | `learn.self` | `{ obligationId, text, fileKeys[] }` |
+| POST | `/orgs/{orgId}/submissions` | `learn.self` | `{ obligationId, text, fileKeys[] }`; mục đang khoá → `ITEM_LOCKED` |
 | GET | `/orgs/{orgId}/submissions/{id}` | `learn.self` / `review.grade` / `submission.view` | CEO, HR, Manager xem (chỉ đọc); mỗi lần người khác xem ghi nhật ký |
 | GET | `/orgs/{orgId}/members/{membershipId}/submissions` | `submission.view` | bài nộp và kết quả của một người |
 | GET | `/orgs/{orgId}/reviews/pending` | `review.grade` | lọc phòng ban, `unassigned=true` (HR) |
 | POST | `/orgs/{orgId}/submissions/{id}/reviews` | `review.grade` | `{ result: pass \| fail \| resubmit, comment }`; `comment` bắt buộc với `fail` / `resubmit`; chỉ `resubmit` cho nộp lại (B33) |
 | PATCH | `/orgs/{orgId}/submission-reviews/{id}` | `review.grade` | sửa kết quả đã công bố, bắt buộc `reason` (nhật ký) |
-| GET | `/orgs/{orgId}/reports/summary` | `report.view` | lọc kỳ, phòng ban, gói; gồm giờ học thực tế |
+| GET | `/orgs/{orgId}/reports/summary` | `report.view` | lọc kỳ, phòng ban (`departmentId=none` = nhóm "Chưa thuộc phòng ban", chỉ HR / CEO), gói; gồm giờ học thực tế |
 | GET | `/orgs/{orgId}/reports/obligations` | `report.view` | bảng, keyset; cùng truy vấn với export; cột giờ học |
 | POST | `/orgs/{orgId}/reports/exports` | `report.export` | `{ type, filters }` → job |
 | GET | `/orgs/{orgId}/reports/exports` | `report.export` | lần xuất của DN (dùng chung, kèm `createdByName`), còn trong 7 ngày (B39) |
@@ -563,9 +602,9 @@ Ngưỡng cảnh báo vận hành và mục tiêu phi chức năng ở §13, kh�
 | POST | `/organizations/{id}/handover` | `b2b-invite:send` | "Bàn giao & gửi lời mời" cho các membership `imported` |
 | GET | `/invitations?sendStatus=failed` | `b2b-invite:read` | lời mời lỗi toàn hệ thống |
 | GET | `/organizations/{id}/audit-log` | `b2b-org:read` | nhật ký thao tác nhạy cảm (U13), gồm đổi cấu hình |
-| GET | `/organizations/{id}/settings` | `b2b-config:read` | 9 khoá §9.2 nhóm A: `{ key, value, default, range, source: default \| org, contractRef?, reason?, updatedBy?, updatedAt? }[]` |
+| GET | `/organizations/{id}/settings` | `b2b-config:read` | 9 khoá §9.2 nhóm A: `{ key, value, default, range, source: default \| org, managedBy: weup \| org, contractRef?, reason?, updatedBy?, updatedAt? }[]` |
 | POST | `/organizations/{id}/settings/preview` | `b2b-config:read` | `{ key, value }` → ảnh hưởng trước khi lưu: gói của DN sẽ bị khoá ngay khi giảm ân hạn (`[{ packageId, overAllocatedSince, lockAt }]`) |
-| PUT / DELETE | `/organizations/{id}/settings/{key}` | `b2b-config:update` | PUT `{ value, contractRef, reason }` ghi đè; DELETE `{ reason }` về mặc định hệ thống |
+| PUT / DELETE | `/organizations/{id}/settings/{key}` | `b2b-config:update` | PUT `{ value, contractRef, reason }` ghi đè; DELETE `{ reason }` về mặc định hệ thống. Chỉ 4 khoá WeUp quản; khoá DN quản → `SETTING_MANAGED_BY_ORG` |
 
 ---
 
@@ -590,7 +629,10 @@ Lỗi B2B ném qua `B2BException extends HttpException`, đi qua `I18nExceptionF
 | `QUIZ_DEADLINE_PASSED` | 409 | nộp sau hạn | — | "Đã hết giờ, bài được chấm theo câu đã lưu" |
 | `HANDOFF_INVALID` | 401 | mã trao phiên sai / hết hạn / state lệch | — | "Phiên chuyển đã hết hạn" + "Thử lại" |
 | `NO_ACTIVE_SEAT` | 403 | người học không giữ chỗ trong gói hiệu lực nào chứa nội dung (gồm gói bị khoá do vượt chỗ quá ân hạn) | `{ reason }` | "Bạn chưa có gói học hiệu lực, liên hệ HR" |
-| `SETTING_INVALID` | 422 | CMS lưu ghi đè ngoài khoảng hợp lệ / mốc nhắc ≥ ân hạn hiệu lực / thiếu mã hợp đồng hoặc lý do | `{ errors: [{ key, rule, min?, max? }] }` | lỗi tại ô nhập trong drawer ghi đè, không lưu |
+| `SETTING_INVALID` | 422 | Lưu giá trị ngoài khoảng hợp lệ / trùng mốc / mốc nhắc ≥ ân hạn hiệu lực; CMS thiếu mã hợp đồng hoặc lý do | `{ errors: [{ key, rule, min?, max? }] }` | lỗi tại ô nhập trong drawer, không lưu |
+| `SETTING_MANAGED_BY_ORG` | 403 | CMS ghi hoặc đặt lại khoá do DN quản (§9.2) | — | "Doanh nghiệp tự chỉnh thông số này trên cổng, CMS chỉ xem" |
+| `ITEM_LOCKED` | 403 | mở học / quiz / nộp bài của mục chưa tới lượt (§9.3) | `{ blockedBy: { itemType, refId } }` | "Hoàn thành "{mục}" để mở." (bài thực hành: "Nộp bài "{mục}" để mở.") |
+| `LESSON_LOCKED` | 403 | mở / lưu / hoàn thành bài chưa tới lượt trong khoá (§9.3) | — | bài có biểu tượng khoá trong mục lục |
 
 Thêm mã mới là thay đổi contract: cập nhật bảng này, i18n 8 locale, map lỗi ở FE / CMS.
 
@@ -622,14 +664,15 @@ Thanh trên: logo WeUp + logo DN cao 24px (nếu có) + tên DN (bấm để đ�
 | Quản trị (HR) | Tổng quan | `tong-quan` | `GET overview` |
 | | Nhân sự (Thành viên / Lời mời / Import); cột và bộ lọc **Gói**, lọc "Chưa có gói", gắn / gỡ gói | `nhan-su` | `members`, `members/{id}/packages`, `packages`, `invitations`, `imports` |
 | | Phòng ban | `phong-ban` | `departments` |
-| | Chương trình (danh sách, soạn) | `chuong-trinh`, `chuong-trinh/{id}` | `programs`, `catalog`, `quizzes` |
-| | Bộ câu hỏi quiz (danh sách, soạn) | `chuong-trinh/quiz`, `chuong-trinh/quiz/{id}` | `quizzes` |
+| | Chương trình (danh sách, soạn) | `chuong-trinh`, `chuong-trinh/{id}` | `programs`, `catalog`, `quizzes`; công tắc "Học theo thứ tự" và ô "Học lần lượt từng bài" ở từng khoá (§9.3) |
+| | Bộ câu hỏi quiz (danh sách, soạn) | `chuong-trinh/quiz`, `chuong-trinh/quiz/{id}` | `quizzes`, `quizzes/import`; "Tạo từ Excel" ở danh sách, "Nhập từ Excel" ở màn soạn (§9.4) |
 | | Giao học (danh sách đợt, tạo đợt có bước xem trước người bị bỏ qua) | `giao-hoc`, `giao-hoc/moi` | `assignment-batches/preview`, `assignment-batches`, `…/unassigned`, `obligations` |
 | | Báo cáo | `bao-cao` | `reports/summary`, `reports/obligations`, `reports/exports` |
+| | Cấu hình (5 tham số DN tự đổi, hai nhóm "Hoàn thành học" và "Nhắc học và chấm bài") | `cau-hinh` | `settings` |
 | Báo cáo (CEO) | Tổng hợp (bấm phòng ban → người → bài nộp, chỉ đọc) | `tong-hop`, `tong-hop/{membershipId}` | `reports/summary`, `reports/obligations`, `members/{id}/submissions` |
 | Chung | Thông báo (toàn bộ lịch sử của DN đang mở, lọc chưa đọc, đánh dấu đã đọc; chuông trên thanh trên có link "Xem tất cả") | `thong-bao` | endpoint thông báo + `orgId` (người dùng 14/12) |
 | | Popup không gian (`apps/web`), `/invite/{token}`, `/handoff/start`, `/handoff`, trang truy cập bị chặn | — | `me/spaces`, `invitations/{token}`, handoff (§10.2) |
-| CMS | Doanh nghiệp, Gói (nhiều gói / DN, chuyển người giữa gói), Nội dung gói, Import ban đầu, Bàn giao & mời, Cấu hình theo DN (tab trong chi tiết DN, ghi đè mặc định hệ thống), Lời mời lỗi | CMS hiện có | §10.4 |
+| CMS | Doanh nghiệp, Gói (nhiều gói / DN, chuyển người giữa gói), Nội dung gói, Import ban đầu, Bàn giao & mời, Cấu hình theo DN (tab trong chi tiết DN: khối WeUp cấu hình và khối DN tự cấu hình chỉ xem), Lời mời lỗi | CMS hiện có | §10.4 |
 
 ### 12.2 Màn đầu tiên và thứ tự thông tin
 
@@ -652,8 +695,9 @@ Lỗi tải theo **từng khối** (khối lỗi có "Thử lại", khối khác
 | Handoff | "Đang chuyển sang không gian doanh nghiệp…" | — | `HANDOFF_INVALID` → "Thử lại" | màn đầu theo §12.2 | — |
 | Lời mời | skeleton | — | `INVITE_EXPIRED`, `INVITE_EMAIL_MISMATCH`, `INVITE_NOT_FOUND` (§11) | "Bạn đã tham gia {DN}" → vào DN | đã chấp nhận → vào thẳng DN |
 | Hôm nay | skeleton theo khối | "Chưa có nhiệm vụ nào" + liên kết Kho học | khối lỗi + "Thử lại"; `NO_ACTIVE_SEAT` → "Bạn chưa có gói học hiệu lực, liên hệ HR" (vẫn xem kết quả cũ) | — | nội dung bị gỡ: nhãn "Ngừng cấp nội dung", không tính trễ |
-| Trình học (mọi loại) | spinner / skeleton | — | `CONTENT_NOT_IN_PACKAGE`, `NO_ACTIVE_SEAT` (giữ tiến độ cũ); lỗi lưu → "Chưa lưu được tiến độ, đang thử lại" | "Đã hoàn thành" + bài / mục tiếp theo | mất mạng: phát phần đã tải, "Đang ngoại tuyến"; dòng gợi ý điều kiện hoàn thành theo §9.1 |
+| Trình học (mọi loại) | spinner / skeleton | — | `CONTENT_NOT_IN_PACKAGE`, `NO_ACTIVE_SEAT` (giữ tiến độ cũ); lỗi lưu → "Chưa lưu được tiến độ, đang thử lại", tự gửi lại sau 5–30 giây và ngay khi có mạng; server từ chối (4xx) → báo riêng, không thử lại | "Đã hoàn thành" + bài / mục tiếp theo | mất mạng: phát phần đã tải, "Đang ngoại tuyến"; dòng gợi ý điều kiện hoàn thành theo §9.1 |
 | Khoá học – YouTube / Office / bài viết | — | — | — | nút "Đã xem xong" / "Đã đọc xong" (bài viết: bật khi cuộn tới cuối) | YouTube: "không lưu vị trí xem" |
+| Khoá học – PDF | — | — | — | tới trang cuối | lật trang bằng nút, phím ← → / PageUp PageDown, hoặc cuộn chuột ở mép trang |
 | Đọc sách | skeleton trang | mục lục PDF trống → ẩn nút mục lục | — | trang cuối → "Đã đọc xong sách" + mục tiếp theo | ghi chú: trống → hướng dẫn chạm vào câu để tô; tập trung: Esc để thoát |
 | Sách nói / podcast | skeleton | — | — | hết chương → tự sang chương tiếp; đủ chương → "Đã nghe xong" | thu nhỏ → thanh nghe ở đáy mọi màn cổng; mở lại tiếp đúng vị trí |
 | Quiz | — | — | `QUIZ_DEADLINE_PASSED` | điểm + đạt / chưa đạt + số lần còn lại | autosave: "Đã lưu" nhỏ |
@@ -663,10 +707,14 @@ Lỗi tải theo **từng khối** (khối lỗi có "Thử lại", khối khác
 | Lời mời (HR) | skeleton | "Chưa gửi lời mời nào" + Import | "Gửi lỗi" + "Gửi lại" | đã gửi / đã chấp nhận | hết hạn → nhãn + "Gửi lại" |
 | Giao học | chương trình → người nhận → hạn → xem trước → xác nhận | "Chưa có chương trình" → tạo | `CONTENT_NOT_IN_PACKAGE`, `ACCESS_READ_ONLY` | "Đang giao cho {n} người" → "Đã giao" | xem trước liệt kê người bị bỏ qua (không có gói chứa nội dung, nghĩa vụ trùng) |
 | Báo cáo / Export | skeleton | "Chưa có hoạt động học" | lỗi / export lỗi + "Thử lại" | export xong → thông báo + link có hạn | `read_only` banner |
+| Cấu hình (HR) | skeleton | — (luôn có 5 khoá) | ngoài khoảng / trùng mốc → lỗi ngay dưới ô trong drawer; lỗi tải + "Thử lại" | lưu xong dòng hiện giá trị mới + "Đã chỉnh" + lúc đổi | mỗi dòng ghi rõ khi nào có hiệu lực; "Về mặc định" chỉ hiện khi đã chỉnh |
+| Lộ trình – học theo thứ tự | — | — | vào thẳng link của mục khoá → màn quiz / nộp bài hiện câu mở khoá | xong mục trước → mục sau mở, "Tiếp theo" trỏ vào mục mở kế tiếp | mục khoá: biểu tượng khoá + "Hoàn thành "{mục}" để mở." |
+| Trình học – học lần lượt từng bài | — | — | xong bài mà chưa tải được bài sau → tự thử lại rồi báo tải lại trang | xong bài → bài sau tự mở | bài khoá: biểu tượng khoá trong mục lục, nút Bài tiếp theo tắt |
+| Nhập quiz từ Excel | đang đọc file | — | sai loại / quá lớn / thiếu cột → lý do cụ thể, chọn file khác | "Đã đưa {n} câu vào màn soạn. Kiểm tra lại rồi bấm lưu." | {n} câu hợp lệ + danh sách dòng lỗi; quiz đã có câu → chọn thêm vào sau / thay toàn bộ |
 | Toàn cổng | — | — | `NOT_A_MEMBER` / `ORG_NOT_ACCESSIBLE` → trang chặn; `ACTION_NOT_ALLOWED` → thông báo tại chỗ | — | banner + menu rút gọn |
 | CMS DN / gói | bảng antd loading | "Chưa có doanh nghiệp" + "Tạo" | `LAST_ADMIN`, `SEAT_LIMIT_REACHED` | — | gói vượt chỗ: nhãn đỏ + số vượt + ngày khoá; gói đã khoá: nhãn "Ngừng cấp quyền học" |
 | Tổng quan – gói vượt chỗ | — | — | — | hết vượt → banner biến mất | banner "Gói {tên} vượt {n} chỗ, sẽ ngừng cấp quyền học sau {d} ngày" ({d} tính theo ân hạn hiệu lực của DN) + liên kết danh sách; quá ân hạn: "Gói {tên} đã ngừng cấp quyền học" |
-| CMS Chi tiết DN – tab Cấu hình | bảng antd loading | — (luôn có 9 khoá) | ngoài khoảng / mốc nhắc ≥ ân hạn → lỗi ngay dưới ô trong drawer, nút Lưu tắt; `SETTING_INVALID` từ server hiện cùng chỗ | "Đã ghi đè" / "Đã về mặc định" + dòng nhật ký | cột nguồn: "Mặc định" hoặc "Ghi đè" + mã phụ lục; thiếu mã hợp đồng / lý do → nút Lưu tắt; giảm ân hạn làm gói của DN quá mốc → cảnh báo đỏ "{gói} sẽ ngừng cấp quyền học ngay khi lưu", nút "Lưu và khoá {k} gói" |
+| CMS Chi tiết DN – tab Cấu hình | bảng antd loading | — (luôn có 9 khoá) | ngoài khoảng / mốc nhắc ≥ ân hạn → lỗi ngay dưới ô trong drawer, nút Lưu tắt; `SETTING_INVALID` từ server hiện cùng chỗ | "Đã ghi đè" / "Đã về mặc định" + dòng nhật ký | hai khối: "WeUp cấu hình" (sửa được, cột nguồn "Mặc định" hoặc "Ghi đè" + mã phụ lục) và "Doanh nghiệp tự cấu hình" (chỉ xem, nguồn "HR đặt" / "Mặc định"; giá trị WeUp ghi đè trước đây vẫn ghi "Ghi đè"); số trên tab chỉ đếm ghi đè của WeUp; thiếu mã hợp đồng / lý do → nút Lưu tắt; giảm ân hạn làm gói của DN quá mốc → cảnh báo đỏ "{gói} sẽ ngừng cấp quyền học ngay khi lưu", nút "Lưu và khoá {k} gói" |
 
 ### 12.4 Lần đầu của HR
 
@@ -748,7 +796,9 @@ Khi DN ở `setup_only`, đầu Tổng quan có **checklist thiết lập**: (1)
 | U14 | Sao lưu, khôi phục, rollback có biên bản; tải đạt mục tiêu | §13 | thủ công |
 | U15 | Hành trình B2C chính không đổi | R11 | Playwright |
 | U16 | HR / Manager / Learner / CEO hoàn thành tác vụ; UAT | §12 | thủ công (web); mobile ở phase 2 |
-| U17 | Cấu hình ngưỡng: DN không ghi đè dùng đúng mặc định hệ thống; ghi đè DN thắng mặc định; về mặc định thì dùng lại mặc định; giảm ân hạn khoá đúng các gói đã quá mốc mới (xem trước = thực tế); lời mời đã gửi giữ hạn cũ; tăng ngưỡng nghe/xem không làm hoàn thành lùi; đổi mốc nhắc không gửi trùng; `SETTING_INVALID` không lưu khoá nào; mỗi lần đổi có nhật ký | B43, §9.2 | core E2E + Playwright CMS |
+| U17 | Cấu hình ngưỡng: DN không ghi đè dùng đúng mặc định hệ thống; ghi đè DN thắng mặc định; về mặc định thì dùng lại mặc định; giảm ân hạn khoá đúng các gói đã quá mốc mới (xem trước = thực tế); lời mời đã gửi giữ hạn cũ; tăng ngưỡng nghe/xem không làm hoàn thành lùi; đổi mốc nhắc không gửi trùng; `SETTING_INVALID` không lưu khoá nào; HR đổi được đúng 5 khoá, không đổi được khoá WeUp; CMS không ghi được khoá của HR; mỗi lần đổi có nhật ký | B43, §9.2 | core unit + Playwright cổng, CMS |
+| U18 | Học theo thứ tự: từng dòng bảng §9.3; gọi thẳng API vào mục / bài khoá bị chặn; mục đã bắt đầu không khoá lại; đợt giao cũ không bị khoá | B19, §9.3 | core unit + Playwright |
+| U19 | Nhập quiz từ Excel: file mẫu, dòng lỗi, thiếu cột, quá 200 câu, file nén độc hại, ô `10%`; thêm vào sau và thay toàn bộ | B30, §9.4 | core unit + Playwright |
 
 ---
 
@@ -772,7 +822,7 @@ Các bước dùng ngưỡng (S2 lời mời, S4 hoàn thành, S5 báo cáo, job
 
 Làn song song: A = S2 → S4 → S5 (core, tuần tự vì chung `app.module.ts` và `schemas/index.ts`); B = S3; C = S6; D = S9 sau S2; E = S7 → S8 sau S2, S3, S6. S1 trước staging.
 
-**Phát hành:** một đợt, không feature flag (D8 — rủi ro chạm B2C được chấp nhận). Migration chỉ thêm bảng mới (gồm `org_package_seats`, `b2b_learning_time_daily`) và cột `org_id` nullable cho `notifications`. Kiểm tra sau phát hành: tỉ lệ đăng nhập B2C, lỗi refresh token, lỗi phát nội dung trong 1 giờ đầu. Rollback: `apps/web` về bản trước package player; core / auth về bản trước (bảng B2B mới không ảnh hưởng B2C).
+**Phát hành:** một đợt, không feature flag (D8 — rủi ro chạm B2C được chấp nhận). Migration chỉ thêm bảng mới (gồm `org_package_seats`, `b2b_learning_time_daily`) và cột `org_id` nullable cho `notifications`; đợt 30/12 thêm 3 cột boolean mặc định false và cho phép null ở `b2b_settings.contract_ref`, `reason` (`20261230151807_b2b_hr_settings_sequential_learning.sql`), chạy trước khi deploy core. Kiểm tra sau phát hành: tỉ lệ đăng nhập B2C, lỗi refresh token, lỗi phát nội dung trong 1 giờ đầu. Rollback: `apps/web` về bản trước package player; core / auth về bản trước (bảng B2B mới không ảnh hưởng B2C).
 
 ---
 
@@ -834,13 +884,27 @@ Làn song song: A = S2 → S4 → S5 (core, tuần tự vì chung `app.module.ts
 | Nhãn "Chưa có gói" ở Nhân sự | Chỉ hiện với người có vai Nhân viên, khớp bộ lọc; vai khác không có gói hiện "—" | Chốt (người dùng 23/12, QA #93) |
 | Số bài chờ chấm ở Tổng quan HR | Chỉ đếm bài HR đó chấm được: người thuộc phòng ban mình quản lý hoặc chưa có Manager, trừ bài của chính mình | Chốt (người dùng 24/12, QA #88) |
 | Cỡ nút, ô nhập trên điện thoại | Theo từng loại, tối đa 40px (§12.5); bỏ mức tối thiểu 44px | Chốt (người dùng 24/12, QA #189) |
+| Bài Manager đã chấm khi thôi quản lý phòng ban | Không còn thấy trong "Bài đã chấm", khớp quyền mở bài nộp | Chốt (người dùng 24/12, QA #80.2) |
+| Lượt xem bài nộp của người khác | Hiện trong nhật ký DN trên CMS, nguồn HR: "Xem bài nộp — {bài} · của {người}" | Chốt (người dùng 24/12, QA #85, #141) |
+| Tiến độ ở Nhóm của tôi | Tính mọi nhiệm vụ của người đó trong phạm vi, không theo bộ lọc phòng ban | Chốt (người dùng 24/12, QA #85.1) |
+| Giờ học theo phòng ban | Theo phòng ban hiện tại, gồm cả tự học, có dòng "Chưa thuộc phòng ban"; danh sách từng người chỉ tính giờ của nhiệm vụ. Ghi chú dưới bảng nêu rõ khác biệt | Chốt (người dùng 24/12, QA #145.2, #145.3) |
+| Khoá học mở lại khi bài gần nhất đã xong | Mở bài chưa xong kế tiếp | Chốt (người dùng 24/12, QA #47) |
+| Gói đã huỷ / hết hạn ở Tổng quan | Vẫn hiện, số "Còn lại" là "—" | Chốt (người dùng 24/12, QA #92.1) |
+| Hôm nay khi không còn chỗ trong gói | Không mời học: chỉ còn "Xem nhiệm vụ", nội dung tự chọn ghi "Chưa học được" | Chốt (người dùng 24/12, QA #31.1) |
+| Nút sau khi nhận lời mời | Mang tên màn đầu theo vai trò (§12.2): "Vào trang Tổng hợp", "Vào trang Hôm nay"… | Chốt (người dùng 24/12, QA #145.1) |
+| Đăng nhập lại vào cổng | Luôn về đúng trang định mở, kể cả từ màn phiên hết hạn, trang lỗi trao phiên và nút "Quay lại WeUp for Business" trên web | Chốt (QA 24/12 #8) |
 | Link trong email mời / BCC | Giữ nguyên cấu hình gửi mail (click-tracking, BCC tới support); không sửa `MailjetService` | Chốt (người dùng 18/12) |
 | Logo SVG | Nhận SVG sạch; từ chối SVG có script / link ngoài (§10.4) | Chốt (người dùng 14/12) |
 | Chuông thông báo | Bảng thả xuống + trang Thông báo `thong-bao`; poll 60 giây ở phase Web, realtime sau (B40, C14) | Chốt (người dùng 14/12) |
 | Lịch job nhắc | 08:00 / 08:30 giờ VN, thứ 2–thứ 6; mốc cuối tuần dồn sang thứ 2 (§6) | Chốt (người dùng 14/12) |
 | Nhịp job lời mời hết hạn | 15 phút; link hết hạn vẫn bị chặn ngay lúc bấm (server kiểm `expires_at`) | Chốt (người dùng 14/12) |
 | Lịch sử import ở cổng HR | HR thấy người tạo mỗi lần import, kể cả tên nhân viên WeUp khi import ban đầu từ CMS; không che | Chốt (PO 14/12) |
-| Q05 (khoá) | Thứ tự khuyến nghị, không khoá tuần tự | Chốt (PO 04/12) |
+| Q05 (khoá) | ~~Thứ tự khuyến nghị, không khoá tuần tự (PO 04/12)~~ → HR bật được khoá theo mục và theo bài, mặc định tắt (§9.3) | Thay (người dùng 30/12) |
+| Mở khoá sau bài thực hành | Nộp bài là mở mục sau, không chờ chấm | Chốt (người dùng 30/12) |
+| Mở khoá sau quiz hết lượt | Mở mục sau, giữ kết quả chưa đạt; chương trình vẫn không hoàn thành | Chốt (người dùng 30/12) |
+| Kho học khi chương trình bật học theo thứ tự | Vẫn mở được, không tính vào lộ trình | Chốt (người dùng 30/12) |
+| HR tự cấu hình (B43) | 5 khoá về hoàn thành học, nhắc học, chấm bài chuyển cho HR; CMS chỉ xem. 4 khoá về gói và lời mời giữ ở WeUp | Chốt (người dùng 30/12, thay phần "HR không chỉnh" của 08/12) |
+| Nhập quiz từ Excel | Mỗi file là câu hỏi của một quiz; thông số quiz vẫn đặt trong chương trình (§9.4) | Chốt (người dùng 30/12) |
 | Trình học theo loại | Khoá học (6 dạng bài), ebook, sách nói, podcast mỗi loại một trình học; podcast giữ một bản ghi | Chốt (07/12) |
 | Hoàn thành theo loại | Bảng §9.1; hoàn thành bằng tay lưu nguồn `manual` | Chốt (07/12) |
 | Tính năng kế thừa web cá nhân | Có: ghi chú + highlight ebook (riêng tư), thanh nghe thu nhỏ. Không: AI Studio, ebook nhiều ngôn ngữ | Chốt (07/12) |

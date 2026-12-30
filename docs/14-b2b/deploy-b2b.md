@@ -118,7 +118,8 @@ server {
 1. **auth-service:** deploy như staging, kiểm bằng `curl` như mục 3.1 với `api.weupbook.com`.
 2. **`.env.business`:** tạo ở gốc `elearning-fe` với 4 biến ở mục 2, sau đó `cd apps/workspace && make deploy`.
 3. **Server:** kéo image và chạy container (`-p 127.0.0.1:3001:3001`); thêm vhost `business.weupbook.com`.
-4. **Web:** thêm 3 biến vào `.env` / `.env.vn` (`NEXT_PUBLIC_B2B_ENTRY_ENABLED=1`), rồi build lại như thường lệ. Mở cho mọi người thì đổi cờ thành `all` và build lại.
+4. **Core:** chạy migration **trước** khi deploy core, gồm `20261230151807_b2b_hr_settings_sequential_learning.sql` (thêm 3 cột boolean mặc định false, cho phép null ở `b2b_settings.contract_ref` và `reason`; không xoá dữ liệu, bản core cũ vẫn chạy được). Thứ tự: migration → core → cổng và CMS cùng lúc. Staging làm giống vậy.
+5. **Web:** thêm 3 biến vào `.env` / `.env.vn` (`NEXT_PUBLIC_B2B_ENTRY_ENABLED=1`), rồi build lại như thường lệ. Mở cho mọi người thì đổi cờ thành `all` và build lại.
 
 ### Phát hành production giới hạn (danh sách tài khoản)
 

@@ -18,7 +18,8 @@ Tài liệu hướng dẫn dùng **WeUp for Business**, không gian học tập 
 |---|---|---|
 | Tạo doanh nghiệp, thêm gói, mời HR đầu tiên, bàn giao | WeUp | CMS → Doanh nghiệp (B2B) → Doanh nghiệp |
 | Gia hạn, đổi số chỗ, huỷ gói, chuyển người giữa gói | WeUp | CMS → chi tiết doanh nghiệp → tab Gói |
-| Đổi ngưỡng hoàn thành, mốc nhắc, hạn link mời cho một doanh nghiệp | WeUp | CMS → chi tiết doanh nghiệp → tab Cấu hình |
+| Đổi ngưỡng hoàn thành, mốc nhắc học, mốc báo bài chờ chấm | HR | Cổng → Cấu hình |
+| Đổi ân hạn vượt chỗ, mốc nhắc về gói, hạn link mời cho một doanh nghiệp | WeUp | CMS → chi tiết doanh nghiệp → tab Cấu hình |
 | Thêm nhân viên, gửi lại lời mời, gắn gói | HR | Cổng → Nhân sự |
 | Tạo phòng ban, chọn Manager | HR | Cổng → Phòng ban |
 | Soạn quiz, soạn chương trình học | HR | Cổng → Chương trình |
@@ -59,7 +60,7 @@ Tiến độ học, ghi chú, kết quả trong không gian doanh nghiệp **kh�
 | Lời mời | Email kèm link mời một người vào doanh nghiệp. Link dùng một lần, có hạn (mặc định 14 ngày). |
 | Phòng ban | Nhóm người để giao học và để Manager quản lý. |
 | Bộ câu hỏi quiz | Bộ câu hỏi trắc nghiệm do HR soạn, chỉ dùng trong doanh nghiệp đó. |
-| Chương trình | Chuỗi nội dung + quiz / bài thực hành theo thứ tự khuyến nghị, có phiên bản. |
+| Chương trình | Chuỗi nội dung + quiz / bài thực hành có thứ tự, có phiên bản. HR chọn cho học tự do hoặc bắt buộc học theo thứ tự. |
 | Đợt giao | Một lần HR giao một chương trình hoặc một nội dung cho danh sách người. |
 | Nhiệm vụ | Việc học bắt buộc của một người, sinh ra từ đợt giao; có hạn và trạng thái. |
 | Giờ học | Thời gian thật sự tương tác với nội dung (xem mục 10.2), không phải thời lượng của nội dung. |
@@ -69,7 +70,7 @@ Tiến độ học, ghi chú, kết quả trong không gian doanh nghiệp **kh�
 | Vai trò | Ở đâu | Làm được gì |
 |---|---|---|
 | WeUp vận hành | CMS | Tạo doanh nghiệp, gói, nội dung gói, mời HR đầu tiên, bàn giao, cấu hình theo hợp đồng, tạm ngưng / lưu trữ / khôi phục. |
-| HR | Cổng | Toàn doanh nghiệp: nhân sự, lời mời, phòng ban, quiz, chương trình, giao học, báo cáo, xuất file; chấm bài chưa có người chấm. |
+| HR | Cổng | Toàn doanh nghiệp: nhân sự, lời mời, phòng ban, quiz, chương trình, giao học, cấu hình học và nhắc hạn, báo cáo, xuất file; chấm bài chưa có người chấm. |
 | Manager | Cổng | Phòng ban được phân công: chấm bài, xem nhóm, báo cáo phòng ban. |
 | Nhân viên | Cổng | Học nhiệm vụ của mình, học tự chọn trong Kho học, làm quiz, nộp bài. |
 | CEO / Ban điều hành | Cổng | Báo cáo toàn doanh nghiệp, xem bài nộp của từng người (chỉ đọc, mỗi lần xem có ghi nhật ký), xuất file. |
@@ -235,27 +236,25 @@ Tab Tổng quan → **Sửa**: tên, mã, slug (chỉ khi Đang thiết lập), 
 
 ![Cấu hình](img/cms-12-cau-hinh.jpg)
 
-Chín thông số có **mặc định của hệ thống**. Khi hợp đồng của một doanh nghiệp khác mặc định, WeUp **ghi đè** cho riêng doanh nghiệp đó:
+Chín thông số có **mặc định của hệ thống**. Tab Cấu hình chia hai khối theo người được đổi.
 
-| Nhóm | Thông số | Mặc định |
-|---|---|---|
-| Hoàn thành học | Ngưỡng nghe / xem để hoàn thành | 90% |
-| Nhắc học và chấm bài | Coi là sắp hết hạn khi còn | 7 ngày |
-| | Nhắc trước hạn học | 7 và 1 ngày |
-| | Nhắc quá hạn, tối đa 1 lần mỗi | 7 ngày |
-| | Báo bài chờ chấm lâu khi quá | 3 ngày |
-| Gói và lời mời | Ân hạn vượt chỗ | 30 ngày |
-| | Nhắc HR trước khi khoá gói vượt chỗ | 7 và 1 ngày |
-| | Nhắc gói sắp hết hiệu lực | 30 và 7 ngày |
-| | Hạn link mời | 14 ngày |
+**WeUp cấu hình.** Khi hợp đồng của một doanh nghiệp khác mặc định, WeUp **ghi đè** cho riêng doanh nghiệp đó:
 
-Bấm **Ghi đè** ở một dòng, nhập **Giá trị cho doanh nghiệp này** (trong khoảng cho phép), **Mã hợp đồng / phụ lục**, **Lý do**, rồi **Lưu ghi đè**. Cột **Nguồn** đổi từ "Mặc định" sang "Ghi đè". Muốn bỏ ghi đè thì bấm **Về mặc định**. Mỗi lần đổi đều vào Nhật ký với giá trị trước và sau.
+| Thông số | Mặc định |
+|---|---|
+| Ân hạn vượt chỗ | 30 ngày |
+| Nhắc HR trước khi khoá gói vượt chỗ | 7 và 1 ngày |
+| Nhắc gói sắp hết hiệu lực | 30 và 7 ngày |
+| Hạn link mời | 14 ngày |
+
+**Doanh nghiệp tự cấu hình (chỉ xem).** Năm thông số về hoàn thành học, nhắc học và chấm bài do HR đổi trên cổng (mục 5.10). CMS hiện giá trị đang áp dụng và nguồn: **HR đặt** hoặc **Mặc định**. Giá trị WeUp đã ghi đè trước đây vẫn áp dụng và ghi **Ghi đè**, tới khi HR đổi.
+
+Để ghi đè, bấm **Ghi đè** ở một dòng, nhập **Giá trị cho doanh nghiệp này** (trong khoảng cho phép), **Mã hợp đồng / phụ lục**, **Lý do**, rồi **Lưu ghi đè**. Cột **Nguồn** đổi từ "Mặc định" sang "Ghi đè". Muốn bỏ ghi đè thì bấm **Về mặc định**. Mỗi lần đổi đều vào Nhật ký với giá trị trước và sau.
 
 ![Ghi đè cho doanh nghiệp](img/cms-13-ghi-de-cau-hinh.jpg){width=45%}
 
 Lưu ý khi đổi:
 
-- **Ngưỡng nghe / xem**: áp cho lần lưu tiến độ tiếp theo; bài đã hoàn thành không bị tính lại.
 - **Ân hạn vượt chỗ**: giảm ân hạn có thể khoá ngay các gói đang vượt; CMS cảnh báo "{gói} sẽ ngừng cấp quyền học ngay khi lưu" và yêu cầu xác nhận. Mốc nhắc vượt chỗ phải nhỏ hơn ân hạn.
 - **Hạn link mời**: chỉ áp cho lời mời gửi sau khi đổi.
 
@@ -294,7 +293,7 @@ Cổng doanh nghiệp: **`business.weupbook.com`**. Cổng không có form đăn
 1. Mở email mời, bấm link. Trang lời mời hiện tên doanh nghiệp, email được mời (đã che bớt) và tài khoản đang đăng nhập.
 2. Nếu chưa đăng nhập: hệ thống đưa bạn tới trang đăng nhập WeUp (email, Google, hoặc đăng ký mới bằng **đúng email được mời**), xong thì quay lại trang lời mời.
 3. Bấm **Chấp nhận lời mời**.
-4. Màn "Bạn đã tham gia {doanh nghiệp}" hiện ra; bấm **Vào trang Hôm nay**.
+4. Màn "Bạn đã tham gia {doanh nghiệp}" hiện ra; bấm nút **Vào trang …** để mở màn đầu theo vai trò của bạn (Nhân viên: **Vào trang Hôm nay**).
 
 ![Trang lời mời](img/01-chung-loi-moi-hop-le.png){width=60%}
 
@@ -388,7 +387,7 @@ Trong lúc thiết lập, chưa giao học và chưa gửi lời mời cho nhân
 
 ![Tổng quan](img/14-hr-tong-quan.png)
 
-- **Việc cần xử lý**: lời mời gửi lỗi (**Gửi lại**), bài chờ chấm quá 3 ngày (**Xem bài chờ**), người chưa có gói (**Gắn gói**), bài chưa có người chấm, import lỗi, gói vượt chỗ (kèm số ngày còn lại trước khi khoá).
+- **Việc cần xử lý**: lời mời gửi lỗi (**Gửi lại**), bài chờ chấm quá 3 ngày (**Xem bài chờ**; đổi số ngày ở mục 5.10), người chưa có gói (**Gắn gói**), bài chưa có người chấm, import lỗi, gói vượt chỗ (kèm số ngày còn lại trước khi khoá).
 - **Chỗ theo gói**: đã mua / đang giữ / còn lại của từng gói, tỉ lệ kích hoạt (người đã nhận lời mời / người được mời). **Xem người** mở Nhân sự lọc theo gói.
 - **Tiến độ nhiệm vụ**: hoàn thành, đúng hạn, quá hạn; **Báo cáo chi tiết**.
 - **Giờ học thực tế**; **Xem theo tuần, phòng ban**.
@@ -469,12 +468,30 @@ Import chạy lại cùng file không tạo trùng. Dòng vượt số chỗ cò
 
 Quiz chỉ dùng trong doanh nghiệp của bạn. Sửa quiz không ảnh hưởng lần làm đã bắt đầu.
 
+**Nhập câu hỏi từ Excel.** Dùng khi quiz có nhiều câu. Mỗi file là câu hỏi của một quiz.
+
+1. Ở màn soạn quiz bấm **Nhập từ Excel** (hoặc **Tạo từ Excel** ở danh sách quiz).
+2. Bấm **Tải file mẫu**, điền mỗi dòng một câu vào sheet đầu tiên:
+
+| Cột | Cách điền |
+|---|---|
+| Câu hỏi | Bắt buộc, tối đa 2.000 ký tự |
+| Loại câu | **Một đáp án** hoặc **Nhiều đáp án**; để trống thì hệ thống suy từ số đáp án đúng |
+| Lựa chọn A … Lựa chọn J | Từ 2 đến 10 lựa chọn, điền liền nhau từ A |
+| Đáp án đúng | Chữ cái của lựa chọn: `B`, hoặc `A, C` nếu có nhiều đáp án |
+
+3. **Chọn file** (`.xlsx` hoặc `.csv` UTF-8, tối đa 2 MB). Hệ thống báo số câu hợp lệ và từng dòng lỗi kèm lý do.
+4. Nếu quiz đã có câu hỏi, chọn **Thêm vào sau các câu đang có** hoặc **Thay toàn bộ câu đang có**.
+5. Bấm **Nhập {n} câu**. Câu hỏi được đưa vào màn soạn; xem lại rồi bấm **Tạo quiz** / **Lưu quiz**. Chưa bấm lưu thì chưa có gì thay đổi.
+
+Dòng lỗi không được nhập; sửa trong file rồi nhập lại. Mỗi quiz tối đa 200 câu. Điểm đạt, số lần làm, thời gian không nằm trong file mà đặt khi đưa quiz vào chương trình (mục 5.6).
+
 ## 5.6 Luồng F4 (phần 2) – Soạn và phát hành chương trình
 
 **Chương trình** → **Tạo chương trình**.
 
 1. Khung trái **Kho nội dung của gói**: lọc theo loại, bấm **+ Thêm** để đưa nội dung vào chương trình. Kho gồm nội dung của mọi gói đang hiệu lực.
-2. Khung phải **Nội dung theo thứ tự khuyến nghị**: kéo thả hoặc dùng mũi tên để sắp thứ tự; bỏ tick **Bắt buộc** cho mục không bắt buộc. Người học được học theo thứ tự nào cũng được.
+2. Khung phải **Nội dung chương trình**: kéo thả hoặc dùng mũi tên để sắp thứ tự; bỏ tick **Bắt buộc** cho mục không bắt buộc. Mặc định người học được học theo thứ tự nào cũng được; muốn bắt buộc đúng thứ tự thì xem phần dưới.
 3. **Thêm quiz**: chọn quiz, đặt **Điểm đạt** (mặc định 80%), **Số lần làm** (3), **Số câu mỗi lần** (15), **Thời gian** (20 phút).
 4. **Thêm bài thực hành**: nhập **Tiêu đề** và **Hướng dẫn** (người học cần làm gì, nộp gì, tiêu chí đạt); người học nộp văn bản hoặc tệp, Manager chấm.
 5. **Lưu nháp** bất cứ lúc nào. Xong thì **Phát hành phiên bản {n}**.
@@ -482,6 +499,25 @@ Quiz chỉ dùng trong doanh nghiệp của bạn. Sửa quiz không ảnh hư�
 ![Soạn chương trình](img/29-hr-chuong-trinh-soan.png)
 
 ![Thêm quiz vào chương trình](img/30-hr-chuong-trinh-them-quiz.png){width=48%} ![Phát hành phiên bản](img/31-hr-chuong-trinh-phat-hanh.png){width=48%}
+
+**Bắt buộc học theo thứ tự.** Hai công tắc độc lập, mặc định tắt:
+
+- **Học theo thứ tự** (cả chương trình): xong mục trước mới mở mục sau. Ví dụ xong khoá C mới học được khoá D.
+- **Học lần lượt từng bài** (ở từng khoá học trong chương trình): xong bài A mới mở bài B.
+
+| Mục đứng trước | Mục sau mở khi |
+|---|---|
+| Khoá học, sách, sách nói, podcast, tài liệu | Người học hoàn thành, hoặc dùng kết quả đã có |
+| Quiz | Đạt, hoặc đã hết số lần làm |
+| Bài thực hành | Đã nộp bài, không cần chờ chấm |
+| Mục không bắt buộc | Không chặn mục sau |
+
+Lưu ý:
+
+- Người hết lượt quiz mà chưa đạt vẫn học tiếp được, nhưng chương trình **không hoàn thành** và sẽ báo quá hạn. Cân nhắc số lần làm và điểm đạt trước khi phát hành.
+- Kiểm tra nội dung trước khi phát hành: một bài hoặc mục không mở được sẽ chặn các phần sau.
+- Chỉ áp dụng cho phiên bản phát hành sau khi bật và đợt giao mới. Đợt đã giao giữ nguyên cách học cũ.
+- Giao nội dung lẻ không có hai công tắc này. Muốn khoá bài của một khoá học thì tạo chương trình chỉ có khoá đó.
 
 Phiên bản đã phát hành không sửa được. Sửa tiếp sẽ tạo bản nháp mới; đợt giao mới dùng phiên bản mới nhất, đợt giao cũ giữ phiên bản lúc giao.
 
@@ -536,13 +572,29 @@ Số liệu trên màn và trong file xuất dùng cùng truy vấn, cùng bộ 
 
 Bài nộp của người thuộc phòng ban chưa có Manager vào màn **Chờ chấm** của HR, lọc **Chưa có người chấm**. Cách chấm giống Manager (mục 6.1).
 
+## 5.10 Cấu hình
+
+**Cấu hình** (menu Quản trị). Năm thông số áp dụng cho toàn doanh nghiệp:
+
+| Nhóm | Thông số | Mặc định | Khoảng cho phép | Có hiệu lực |
+|---|---|---|---|---|
+| Hoàn thành học | Ngưỡng nghe / xem để hoàn thành | 90% | 50–100% | Từ lần lưu tiến độ tiếp theo; bài đã hoàn thành giữ nguyên |
+| Nhắc học và chấm bài | Coi là sắp hết hạn khi còn | 7 ngày | 1–30 | Ngay |
+| | Nhắc trước hạn học | 7 và 1 ngày | 1–3 mốc, mỗi mốc 1–30 | Từ lần gửi nhắc tiếp theo; mốc đã gửi không gửi lại |
+| | Nhắc quá hạn, tối đa một lần mỗi | 7 ngày | 1–30 | Từ lần gửi nhắc tiếp theo |
+| | Báo bài chờ chấm lâu khi quá | 3 ngày | 1–14 | Ngay |
+
+Bấm **Sửa** ở một dòng, nhập giá trị, lưu. Dòng đã đổi có nhãn **Đã chỉnh**; bấm **Về mặc định** để bỏ. Mỗi lần đổi đều vào nhật ký của doanh nghiệp, WeUp xem được.
+
+HR chỉnh được khi doanh nghiệp đang thiết lập hoặc đang hoạt động, không chỉnh được khi mọi gói đã hết. Các thông số về gói và lời mời (ân hạn vượt chỗ, nhắc hết gói, hạn link mời) theo hợp đồng, liên hệ WeUp nếu cần đổi.
+
 # 6. Manager – Quản lý nhóm
 
 ## 6.1 Luồng F7 – Chấm bài
 
 **Ai làm:** Manager của phòng ban. **Cần có trước:** người trong phòng đã nộp bài thực hành.
 
-1. Mở **Chờ chấm** (màn đầu của Manager). Bài xếp **cũ nhất trước**; nhóm "Chờ quá 3 ngày" và "Đang chờ"; nhãn **Nộp sau hạn** cho bài nộp trễ. Lọc theo người nộp, chương trình. Bấm **Chấm bài cũ nhất** hoặc mở một bài.
+1. Mở **Chờ chấm** (màn đầu của Manager). Bài xếp **cũ nhất trước**; nhóm "Chờ quá 3 ngày" (số ngày do HR đặt, mục 5.10) và "Đang chờ"; nhãn **Nộp sau hạn** cho bài nộp trễ. Lọc theo người nộp, chương trình. Bấm **Chấm bài cũ nhất** hoặc mở một bài.
 2. Đọc bài làm, **Mở tệp** đính kèm. Lượt xem bài nộp của người khác được ghi nhật ký.
 3. Chọn **Kết quả**:
    - **Đạt**: hoàn thành mục này;
@@ -593,9 +645,11 @@ Nếu bạn không còn chỗ trong gói hiệu lực nào: "Bạn chưa có gó
 
 Nhiệm vụ công ty giao, lọc **Tất cả**, **Đang học**, **Quá hạn**, **Đã hoàn thành**, **Đã gỡ / ngừng**. Học tự chọn ở Kho học không tính vào đây.
 
-Mở một nhiệm vụ để xem hạn, ngày giao, số mục bắt buộc đã xong và **Thứ tự khuyến nghị** (học theo thứ tự nào cũng được). Mỗi mục có nút riêng: **Học** / **Học tiếp** (nội dung), **Làm quiz** / **Làm lại (còn n lần)** (quiz), **Nộp bài** (bài thực hành).
+Mở một nhiệm vụ để xem hạn, ngày giao, số mục bắt buộc đã xong và danh sách mục. **Thứ tự khuyến nghị** nghĩa là học theo thứ tự nào cũng được; **Thứ tự học** nghĩa là HR yêu cầu học lần lượt. Mỗi mục có nút riêng: **Học** / **Học tiếp** (nội dung), **Làm quiz** / **Làm lại (còn n lần)** (quiz), **Nộp bài** (bài thực hành).
 
 ![Chi tiết nhiệm vụ](img/46-learner-lo-trinh-chi-tiet.png)
+
+**Khi nhiệm vụ yêu cầu học lần lượt:** mục chưa tới lượt có biểu tượng khoá và ghi rõ cần làm gì, ví dụ *Hoàn thành "Kỹ năng giao tiếp" để mở.* Quiz mở mục sau khi bạn đạt hoặc đã hết lượt làm; bài thực hành chỉ cần nộp, không phải chờ chấm. Mục đã bắt đầu thì không bị khoá lại.
 
 **Dùng kết quả đã có:** nếu bạn đã học xong nội dung đó trước ngày giao và HR cho phép, bấm **Dùng kết quả đã có** để tính hoàn thành mà không học lại. Quiz và bài thực hành vẫn phải làm mới.
 
@@ -615,9 +669,10 @@ Mở nội dung từ Hôm nay, Lộ trình hoặc Kho học. Trình học tự c
 
 - Mục lục chương → bài bên phải, có % tiến độ; trên điện thoại mở bằng nút mục lục.
 - Bài **video**: tự hoàn thành khi xem tới ngưỡng (mặc định 90%); có chọn chất lượng, tốc độ, toàn màn hình, chế độ rạp (thu mục lục).
-- Bài **audio**, **PDF**: nghe tới ngưỡng / mở tới trang cuối.
-- Bài **YouTube**, **tài liệu Office**, **bài viết**: bấm **Đã xem xong** / **Đã đọc xong** (bài viết phải cuộn tới cuối mới bật nút).
+- Bài **audio**, **PDF**: nghe tới ngưỡng / mở tới trang cuối. Lật trang PDF bằng nút, phím ← →, hoặc cuộn chuột khi đã tới mép trang.
+- Bài **YouTube**, **tài liệu Office**, **bài viết**: bấm **Đã xem xong** / **Đã đọc xong** (bài viết phải cuộn tới cuối mới bật nút). Bài YouTube không lưu vị trí xem.
 - **Bài trước** / **Bài tiếp theo**; dòng gợi ý dưới bài cho biết điều kiện hoàn thành.
+- Nếu khoá yêu cầu **học lần lượt từng bài**, bài chưa tới lượt có biểu tượng khoá trong mục lục và tự mở khi bạn học xong bài trước.
 
 ![Trình học khoá học](img/49-learner-trinh-hoc-khoa-hoc.png)
 
@@ -789,10 +844,12 @@ Khi WeUp gỡ một nội dung khỏi gói (mục 3.4), người không còn n�
 | File import | `.csv` (UTF-8) hoặc `.xlsx`, ≤ 2 MB, ≤ 1.000 dòng / lần |
 | Tệp bài nộp | pdf, docx, xlsx, pptx, png, jpg; ≤ 20 MB / tệp; ≤ 5 tệp / lần nộp |
 | Quiz (HR chỉnh khi giao) | Điểm đạt mặc định 80% (0–100), số lần mặc định 3 (1–10), số câu mặc định 15, thời gian mặc định 20 phút (1–180) |
+| Câu hỏi một quiz | Tối đa 200 câu, 2–10 lựa chọn mỗi câu |
+| File nhập câu hỏi quiz | `.xlsx` hoặc `.csv` (UTF-8), ≤ 2 MB, mỗi file một quiz |
 | Hạn đợt giao | Ngày cố định, hoặc 1–365 ngày kể từ lúc giao |
 | File xuất báo cáo | Giữ 7 ngày; link tải hết hạn sau 10 phút; tối đa 100.000 dòng / lần |
 
-Chín thông số ở mục 3.7 có mặc định của hệ thống; chỉ WeUp ghi đè theo hợp đồng.
+Chín thông số khác có mặc định của hệ thống và đổi được theo doanh nghiệp: năm thông số do HR đổi (mục 5.10), bốn thông số do WeUp đổi theo hợp đồng (mục 3.7).
 
 ## 10.4 Chế độ truy cập của doanh nghiệp
 
@@ -828,6 +885,10 @@ Người học còn cần **giữ chỗ trong một gói hiệu lực** chứa n
 | "File không đúng mẫu hoặc không đọc được…" | File import sai định dạng / mẫu | Dùng file mẫu, `.csv` UTF-8 hoặc `.xlsx`, dòng đầu là tên cột. |
 | "Dòng tiêu đề thiếu cột: …" / "Dòng tiêu đề lặp cột: …" | Tên cột ở dòng đầu bị sửa, xoá hoặc trùng | Đặt lại tên cột đúng như file mẫu. |
 | "File CSV không phải UTF-8…" | Excel lưu CSV bằng bảng mã cũ | Lưu lại dạng **CSV UTF-8** hoặc `.xlsx`. |
+| "Mục này chưa mở: bạn cần xong mục đứng trước trong lộ trình…" | Chương trình yêu cầu học theo thứ tự | Mở Lộ trình, làm mục được ghi ở dòng khoá. |
+| "Bài này chưa mở: bạn cần học xong bài trước…" | Khoá yêu cầu học lần lượt từng bài | Học xong bài trước; nếu vừa học xong thì tải lại trang. |
+| Nhập quiz: "Dòng tiêu đề thiếu cột: …" | Tên cột trong file bị sửa hoặc xoá | Dùng đúng tên cột như file mẫu. |
+| Nhập quiz: "Đáp án đúng phải ghi bằng chữ cái…" | Ô Đáp án đúng ghi nội dung thay vì chữ cái | Ghi `B`, hoặc `A, C` nếu có nhiều đáp án. |
 | "Đã hết giờ làm bài, bài được chấm theo các câu đã lưu…" | Quiz hết giờ | Xem kết quả; còn lượt thì làm lại. |
 | "Bạn đã dùng hết số lần làm quiz này…" | Hết lượt | Điểm cao nhất vẫn được tính; cần thêm lượt thì liên hệ HR. |
 | "Người học đã nộp lại sau kết quả này nên không sửa được nữa…" | Đang chấm bài cũ trong khi người học đã nộp lại | Chấm lần nộp mới trong Chờ chấm. |
@@ -846,7 +907,11 @@ Người học còn cần **giữ chỗ trong một gói hiệu lực** chứa n
 
 **Tôi học trên hai thiết bị, tiến độ có bị đè không?** Không. Hệ thống lấy tiến độ xa nhất; vị trí đang xem theo lần cập nhật mới nhất.
 
-**HR có tự đổi được ngưỡng hoàn thành 90% không?** Không. Chỉ WeUp ghi đè theo hợp đồng (mục 3.7).
+**HR có tự đổi được ngưỡng hoàn thành 90% không?** Được, ở màn **Cấu hình** (mục 5.10), từ 50% đến 100%.
+
+**Bật "Học theo thứ tự" thì người đang học có bị ảnh hưởng không?** Không. Chỉ áp dụng cho phiên bản phát hành sau đó và đợt giao mới.
+
+**Chương trình học theo thứ tự thì có mở nội dung đó trong Kho học được không?** Được, nếu nội dung nằm trong gói của bạn. Học ở Kho học không tính vào nhiệm vụ.
 
 **Một người thuộc hai phòng ban thì báo cáo tính thế nào?** Tổng doanh nghiệp đếm một lần; báo cáo theo phòng ban dùng phòng ban tại thời điểm giao.
 
@@ -857,7 +922,7 @@ Người học còn cần **giữ chỗ trong một gói hiệu lực** chứa n
 | Hôm nay, Lộ trình của tôi, Kho học, trình học, quiz, nộp bài | ✓ | ✓ | ✓ | ✓ (nếu giữ chỗ) |
 | Chờ chấm | | ✓ | ✓ (bài chưa có người chấm) | |
 | Nhóm của tôi | | ✓ | ✓ | |
-| Tổng quan, Nhân sự, Phòng ban, Chương trình, Giao học | | | ✓ | |
+| Tổng quan, Nhân sự, Phòng ban, Chương trình, Giao học, Cấu hình | | | ✓ | |
 | Báo cáo | | ✓ (phòng ban) | ✓ | |
 | Tổng hợp | | | | ✓ |
 | Xuất file báo cáo | | | ✓ | ✓ |
