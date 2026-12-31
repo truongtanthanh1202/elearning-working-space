@@ -17,16 +17,16 @@ Tài liệu hướng dẫn dùng **WeUp for Business**, không gian học tập 
 | Việc | Ai làm | Ở đâu |
 |---|---|---|
 | Tạo doanh nghiệp, thêm gói, mời HR đầu tiên, bàn giao | WeUp | CMS → Doanh nghiệp (B2B) → Doanh nghiệp |
-| Gia hạn, đổi số chỗ, huỷ gói, chuyển người giữa gói | WeUp | CMS → chi tiết doanh nghiệp → tab Gói |
-| Đổi ngưỡng hoàn thành, mốc nhắc học, mốc báo bài chờ chấm | HR | Cổng → Cấu hình |
-| Đổi ân hạn vượt chỗ, mốc nhắc về gói, hạn link mời cho một doanh nghiệp | WeUp | CMS → chi tiết doanh nghiệp → tab Cấu hình |
+| Gia hạn, đổi số chỗ, huỷ gói | WeUp | CMS → tab Gói |
+| Đổi ngưỡng hoàn thành, mốc nhắc học | HR | Cổng → Cấu hình |
+| Đổi ân hạn vượt chỗ, hạn link mời | WeUp | CMS → tab Cấu hình |
 | Thêm nhân viên, gửi lại lời mời, gắn gói | HR | Cổng → Nhân sự |
 | Tạo phòng ban, chọn Manager | HR | Cổng → Phòng ban |
 | Soạn quiz, soạn chương trình học | HR | Cổng → Chương trình |
 | Giao học cho phòng ban / từng người | HR | Cổng → Giao học |
-| Chấm bài thực hành | Manager (HR với bài chưa có người chấm) | Cổng → Chờ chấm |
+| Chấm bài thực hành | Manager, HR | Cổng → Chờ chấm |
 | Xem tiến độ, xuất báo cáo | HR, Manager, CEO | Cổng → Báo cáo / Nhóm của tôi / Tổng hợp |
-| Học nhiệm vụ được giao | Nhân viên | Cổng → Hôm nay / Lộ trình của tôi |
+| Học nhiệm vụ được giao | Nhân viên | Cổng → Hôm nay |
 
 # 1. Giới thiệu
 
@@ -99,7 +99,7 @@ flowchart TB
 
 ## Danh sách luồng
 
-Mỗi luồng được kể theo cùng một mẫu: **ai làm**, **cần có trước**, **các bước**, **kết quả**, **lỗi hay gặp**.
+Mỗi luồng gồm **ai làm**, **các bước**, **kết quả**, **lỗi hay gặp**.
 
 | Luồng | Nội dung | Vai trò | Ở mục |
 |---|---|---|---|
@@ -234,7 +234,7 @@ Tab Tổng quan → **Sửa**: tên, mã, slug (chỉ khi Đang thiết lập), 
 
 ## 3.7 Cấu hình riêng theo hợp đồng
 
-![Cấu hình](img/cms-12-cau-hinh.jpg)
+![Tab Cấu hình, khối doanh nghiệp tự đổi](img/cms-12-cau-hinh.jpg)
 
 Chín thông số có **mặc định của hệ thống**. Tab Cấu hình chia hai khối theo người được đổi.
 
@@ -248,6 +248,8 @@ Chín thông số có **mặc định của hệ thống**. Tab Cấu hình chia
 | Hạn link mời | 14 ngày |
 
 **Doanh nghiệp tự cấu hình (chỉ xem).** Năm thông số về hoàn thành học, nhắc học và chấm bài do HR đổi trên cổng (mục 5.10). CMS hiện giá trị đang áp dụng và nguồn: **HR đặt** hoặc **Mặc định**. Giá trị WeUp đã ghi đè trước đây vẫn áp dụng và ghi **Ghi đè**, tới khi HR đổi.
+
+![WeUp cấu hình, cuối tab](img/cms-21-cau-hinh-weup.jpg)
 
 Để ghi đè, bấm **Ghi đè** ở một dòng, nhập **Giá trị cho doanh nghiệp này** (trong khoảng cho phép), **Mã hợp đồng / phụ lục**, **Lý do**, rồi **Lưu ghi đè**. Cột **Nguồn** đổi từ "Mặc định" sang "Ghi đè". Muốn bỏ ghi đè thì bấm **Về mặc định**. Mỗi lần đổi đều vào Nhật ký với giá trị trước và sau.
 
@@ -484,6 +486,8 @@ Quiz chỉ dùng trong doanh nghiệp của bạn. Sửa quiz không ảnh hư�
 4. Nếu quiz đã có câu hỏi, chọn **Thêm vào sau các câu đang có** hoặc **Thay toàn bộ câu đang có**.
 5. Bấm **Nhập {n} câu**. Câu hỏi được đưa vào màn soạn; xem lại rồi bấm **Tạo quiz** / **Lưu quiz**. Chưa bấm lưu thì chưa có gì thay đổi.
 
+![Nhập câu hỏi từ Excel, có dòng lỗi](img/72-hr-quiz-nhap-excel.png){width=70%}
+
 Dòng lỗi không được nhập; sửa trong file rồi nhập lại. Mỗi quiz tối đa 200 câu. Điểm đạt, số lần làm, thời gian không nằm trong file mà đặt khi đưa quiz vào chương trình (mục 5.6).
 
 ## 5.6 Luồng F4 (phần 2) – Soạn và phát hành chương trình
@@ -504,6 +508,8 @@ Dòng lỗi không được nhập; sửa trong file rồi nhập lại. Mỗi q
 
 - **Học theo thứ tự** (cả chương trình): xong mục trước mới mở mục sau. Ví dụ xong khoá C mới học được khoá D.
 - **Học lần lượt từng bài** (ở từng khoá học trong chương trình): xong bài A mới mở bài B.
+
+![Bật Học theo thứ tự và Học lần lượt từng bài](img/73-hr-chuong-trinh-hoc-theo-thu-tu.png)
 
 | Mục đứng trước | Mục sau mở khi |
 |---|---|
@@ -584,7 +590,11 @@ Bài nộp của người thuộc phòng ban chưa có Manager vào màn **Chờ
 | | Nhắc quá hạn, tối đa một lần mỗi | 7 ngày | 1–30 | Từ lần gửi nhắc tiếp theo |
 | | Báo bài chờ chấm lâu khi quá | 3 ngày | 1–14 | Ngay |
 
+![Cấu hình](img/70-hr-cau-hinh.png)
+
 Bấm **Sửa** ở một dòng, nhập giá trị, lưu. Dòng đã đổi có nhãn **Đã chỉnh**; bấm **Về mặc định** để bỏ. Mỗi lần đổi đều vào nhật ký của doanh nghiệp, WeUp xem được.
+
+![Sửa mốc nhắc trước hạn](img/71-hr-cau-hinh-sua.png){width=50%}
 
 HR chỉnh được khi doanh nghiệp đang thiết lập hoặc đang hoạt động, không chỉnh được khi mọi gói đã hết. Các thông số về gói và lời mời (ân hạn vượt chỗ, nhắc hết gói, hạn link mời) theo hợp đồng, liên hệ WeUp nếu cần đổi.
 
@@ -651,6 +661,8 @@ Mở một nhiệm vụ để xem hạn, ngày giao, số mục bắt buộc đ�
 
 **Khi nhiệm vụ yêu cầu học lần lượt:** mục chưa tới lượt có biểu tượng khoá và ghi rõ cần làm gì, ví dụ *Hoàn thành "Kỹ năng giao tiếp" để mở.* Quiz mở mục sau khi bạn đạt hoặc đã hết lượt làm; bài thực hành chỉ cần nộp, không phải chờ chấm. Mục đã bắt đầu thì không bị khoá lại.
 
+![Lộ trình học theo thứ tự](img/74-learner-lo-trinh-theo-thu-tu.png)
+
 **Dùng kết quả đã có:** nếu bạn đã học xong nội dung đó trước ngày giao và HR cho phép, bấm **Dùng kết quả đã có** để tính hoàn thành mà không học lại. Quiz và bài thực hành vẫn phải làm mới.
 
 ![Dùng kết quả đã có](img/47-learner-dung-ket-qua-da-co.png)
@@ -675,6 +687,8 @@ Mở nội dung từ Hôm nay, Lộ trình hoặc Kho học. Trình học tự c
 - Nếu khoá yêu cầu **học lần lượt từng bài**, bài chưa tới lượt có biểu tượng khoá trong mục lục và tự mở khi bạn học xong bài trước.
 
 ![Trình học khoá học](img/49-learner-trinh-hoc-khoa-hoc.png)
+
+![Khoá học lần lượt: bài 2 còn khoá](img/75-learner-trinh-hoc-bai-khoa.png)
 
 ![Trên điện thoại](img/50-learner-trinh-hoc-mobile.png){width=40%} ![Mục lục trên điện thoại](img/51-learner-trinh-hoc-mobile-muc-luc.png){width=40%}
 
